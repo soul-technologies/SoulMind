@@ -1,0 +1,30 @@
+name: rebrand
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  rebrand:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Apply identity
+        run: bash rebrand.sh
+
+      - name: Commit identity
+        run: |
+          git config user.name "soul-technologies"
+          git config user.email "soul-technologies@users.noreply.github.com"
+          git add -A
+          git commit -m "Rebrand to SoulMind: app id, name, icon, update feed, MCP scheme, shared folder"
+          git push
+
+      - name: Remove the rebrand tooling
+        run: |
+          git rm rebrand.sh .github/workflows/rebrand.yml
+          git commit -m "Remove the one-shot rebrand tooling"
+          git push
