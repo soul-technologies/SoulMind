@@ -217,6 +217,11 @@ object OpenAiAudioClient {
             VoiceProtocol.ASSEMBLYAI ->
                 Result.failure(UnsupportedOperationException("AssemblyAI does not offer text to speech"))
             VoiceProtocol.EDGE -> EdgeTtsClient.synthesize(text, voice, speed, onForbidden = onEdgeForbidden)
+            // The on-device engine is served by VocaTts before this point; reaching here means
+            // something bypassed that routing, and a clear failure beats a wrong-voice surprise.
+            VoiceProtocol.ON_DEVICE -> Result.failure(
+                UnsupportedOperationException("On-device speech is rendered by VocaTts"),
+            )
         }
     }
 
@@ -301,6 +306,8 @@ object OpenAiAudioClient {
         VoiceProtocol.DEEPGRAM -> DEMO_VOICES
         VoiceProtocol.ASSEMBLYAI -> emptyList()
         VoiceProtocol.EDGE -> VoicePresets.edgeVoices
+        // One voice: the Cairene arz voice the eSpeak fork carries.
+        VoiceProtocol.ON_DEVICE -> listOf("arz")
     }
 
     /**
