@@ -36,6 +36,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.coroutines.resume
 
@@ -82,6 +83,9 @@ class TtsController(
     private var job: Job? = null
     private var player: MediaPlayer? = null
     private var focusRequest: AudioFocusRequest? = null
+
+    /** The on-device engine; built on first use so nothing loads at app start. */
+    private var vocaEngine: com.androidharness.app.data.audio.voca.VocaTts? = null
 
     private var systemTts: TextToSpeech? = null
     private var systemInit: CompletableDeferred<Boolean>? = null
@@ -248,6 +252,8 @@ class TtsController(
                 val provider = if (saved.ttsEngine == AppSettings.TTS_ENGINE_SYSTEM) null else voices.byId(saved.ttsEngine)
                 if (saved.ttsEngine != AppSettings.TTS_ENGINE_SYSTEM && provider == null) {
                     report(R.string.tts_error_unavailable)
+                } else if (provider != null && provider.protocol == VoiceProtocol.ON_DEVICE) {
+                    speakOnDevice(messageId, plain, saved)
                 } else if (provider != null) {
                     speakProvider(messageId, plain, saved, provider, voiceOverride)
                 } else {
@@ -289,6 +295,52 @@ class TtsController(
                 return report(R.string.tts_error_playback)
             }
         }
+        return true
+    }
+
+    /**
+     * The on-device engine: espeak phonemes plus tiny-voca, rendered to WAV files and played by the
+     * same player the network engines use, so stop, focus and the state machine behave identically.
+     *
+     * Every failure is reported in the engine's own words (missing model, missing data tree, espeak
+     * refusing the data), never as a generic "unavailable": that line is what tells him what to fix.
+     */
+    private suspend fun speakOnDevice(messageId: String, text: String, saved: AppSettings): Boolean {
+        val engine = vocaEngine ?: com.androidharness.app.data.audio.voca.VocaTts(
+            File(context.filesDir, "voice"),
+        ).also { vocaEngine = it }
+        val chunks = TtsTextChunker.chunk(text, 400)
+        if (chunks.isEmpty()) {
+            finish()
+            return false
+        }
+        requestFocus()
+        var started = false
+        var lastError: String? = null
+        val generation = playbackGeneration
+        for ((index, chunk) in chunks.withIndex()) {
+            if (generation != playbackGeneration) return false
+            val out = File(context.cacheDir, "voca-${messageId.hashCode()}-$index.wav")
+            val err = withContext(Dispatchers.IO) { engine.synthesize(chunk, saved.ttsSpeed, out) }
+            if (err != null) {
+                lastError = err
+                break
+            }
+            if (!started) {
+                _state.value = TtsState(messageId, TtsPhase.SPEAKING)
+                started = true
+            }
+            if (!play(out)) return report(R.string.tts_error_playback)
+            runCatching { out.delete() }
+        }
+        if (lastError != null) {
+            return reportError(TtsError(lastError))
+        }
+        if (!started) {
+            finish()
+            return false
+        }
+        finish()
         return true
     }
 
