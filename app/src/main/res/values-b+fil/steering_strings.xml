@@ -2,7 +2,7 @@
 <resources>
     <string name="steering_group">"Habang nagtatrabaho ang ahente"</string>
     <string name="settings_anchor_steering">"Ipinadala ang mga mensahe sa kalagitnaan ng gawain"</string>
-    <string name="steering_mode_auto">"AH Auto"</string>
+    <string name="steering_mode_auto">"Auto"</string>
     <string name="steering_mode_auto_desc">"Binabasa ng ahente ang iyong mensahe pagkatapos ng kasalukuyang hakbang nito at nagpapatuloy. Ang mga kagamitan sa pagpapatakbo ay hindi kailanman naaantala. Kung natapos na ang gawain, magsisimula ang mensahe sa susunod na pagliko."</string>
     <string name="steering_mode_after_task">"Pagkatapos ng gawain"</string>
     <string name="steering_mode_after_task_desc">"Ang iyong mensahe ay naghihintay hanggang sa matapos ang buong gawain, pagkatapos ay magsisimula ng bagong pagliko."</string>

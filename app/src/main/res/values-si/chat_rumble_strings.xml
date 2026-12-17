@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="settings_page_rumble_title">AH Rumble</string>
+    <string name="settings_page_rumble_title">Rumble</string>
     <string name="settings_page_rumble_desc">චැට් සිතන විට, මෙවලම් කැඳවන විට සහ අවසන් වන විට ස්පර්ශ කම්පන</string>
-    <string name="rumble_title">AH Rumble</string>
+    <string name="rumble_title">Rumble</string>
     <string name="rumble_desc">සංවාදයක් සිතීම, මෙවලමක් කැඳවීම, පිළිතුර ලිවීම හෝ අවසන් වීම වැනි නව පියවරකට යන විට කම්පනයක් දැනෙන්න.</string>
     <string name="rumble_where_title">කම්පනය වන තැන</string>
     <string name="rumble_in_chat">චැට්</string>
@@ -32,7 +32,7 @@
     <string name="rumble_flow_title">ලියන අතරතුර කම්පනය</string>
     <string name="rumble_flow_desc">සංවාද පිළිතුරක් පැමිණෙන තාක් සුමට, සැනසිලිදායක කම්පනයක්. පොහොසත් දෘශ්‍ය සඳහා තමන්ගේම සෙමින් කම්පනයක් ඇත. සංවාදයට පමණි.</string>
     <string name="rumble_flow_status_system">ඔබේ දුරකථනයේ උසස් හැප්ටික් භාවිතා කරයි.</string>
-    <string name="rumble_flow_status_custom">මෙම දුරකථනයේ උසස් හැප්ටික් නැති නිසා AH Rumble හි ම ස්පන්දන භාවිතා කෙරේ.</string>
+    <string name="rumble_flow_status_custom">මෙම දුරකථනයේ උසස් හැප්ටික් නැති නිසා Rumble හි ම ස්පන්දන භාවිතා කෙරේ.</string>
     <string name="rumble_flow_try">ගලනය දැනෙන්න බලන්න</string>
     <string name="rumble_cue_think">සිතීම</string>
     <string name="rumble_cue_think_desc">මාදිලිය නැවත සිතීමට පටන් ගනී.</string>
@@ -64,5 +64,5 @@
     <string name="rumble_spacing_hint">මීට ආසන්න කම්පන මඟ හරිනු ලබයි, එවිට මෙවලම් ඇමතුම් ගොඩක් වුවද සන්සුන්ව පවතී.</string>
     <string name="rumble_battery_saver">බැටරි සුරැකුම්දී විරාමය</string>
     <string name="rumble_battery_saver_desc">බැටරි සුරැකුම ක්‍රියාත්මක අතරතුර කම්පන මඟ හරින්න.</string>
-    <string name="rumble_reset">AH Rumble යළි සකසන්න</string>
+    <string name="rumble_reset">Rumble යළි සකසන්න</string>
 </resources>

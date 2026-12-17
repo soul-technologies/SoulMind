@@ -9,10 +9,10 @@
     <string name="tips_search_desc">Mostrar u ocultar consejos mientras se ejecutan tareas</string>
     <string name="tip_btw">¿Una pregunta rápida mientras el agente trabaja? Escribe /btw y tu pregunta. Ve todo lo anterior y nunca entra en el chat.</string>
     <string name="tip_steer_auto">Los mensajes que envíes ahora se leen después del paso actual del agente, así cambias el rumbo sin detenerlo.</string>
-    <string name="tip_steer_after">Los mensajes que envíes ahora esperan a que termine la tarea. Cambia a AH Auto para guiar al agente durante la tarea.</string>
+    <string name="tip_steer_after">Los mensajes que envíes ahora esperan a que termine la tarea. Cambia a Auto para guiar al agente durante la tarea.</string>
     <string name="tip_permissions">Elige con qué frecuencia el agente pregunta antes de actuar, desde confirmar todo hasta acceso total.</string>
     <string name="tip_chat_agents">Guarda agentes de chat con sus propias instrucciones, modelo, tono y archivos de conocimiento, y elige uno desde el redactor.</string>
-    <string name="tip_rumble">Activa AH Rumble para sentir las llamadas a herramientas y el razonamiento como vibraciones suaves.</string>
+    <string name="tip_rumble">Activa Rumble para sentir las llamadas a herramientas y el razonamiento como vibraciones suaves.</string>
     <string name="tip_background">Deja que las tareas sigan ejecutándose cuando salgas de la app.</string>
     <string name="tip_plan">Escribe /plan para que el agente explore y planifique primero, sin cambiar ningún archivo.</string>
     <string name="tip_cost">Escribe /cost para ver cuánto ha gastado este chat y cuánto ahorró la caché de prompts.</string>

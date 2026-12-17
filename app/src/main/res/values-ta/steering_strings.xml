@@ -2,7 +2,7 @@
 <resources>
     <string name="steering_group">"முகவர் வேலை செய்யும் போது"</string>
     <string name="settings_anchor_steering">"பணியின் நடுவில் செய்திகள் அனுப்பப்பட்டன"</string>
-    <string name="steering_mode_auto">"AH Auto"</string>
+    <string name="steering_mode_auto">"Auto"</string>
     <string name="steering_mode_auto_desc">"ஏஜென்ட் உங்கள் செய்தியை அதன் தற்போதைய படிக்குப் பிறகு படித்து, தொடர்ந்து செல்கிறார். இயங்கும் கருவிகள் ஒருபோதும் குறுக்கிடப்படாது. பணி ஏற்கனவே முடிவடைந்தால், செய்தி அடுத்த திருப்பத்தைத் தொடங்குகிறது."</string>
     <string name="steering_mode_after_task">"பணிக்குப் பிறகு"</string>
     <string name="steering_mode_after_task_desc">"முழு பணியும் முடியும் வரை உங்கள் செய்தி காத்திருக்கிறது, பின்னர் ஒரு புதிய திருப்பத்தைத் தொடங்கும்."</string>

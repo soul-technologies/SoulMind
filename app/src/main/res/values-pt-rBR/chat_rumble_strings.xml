@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="settings_page_rumble_title">AH Rumble</string>
+    <string name="settings_page_rumble_title">Rumble</string>
     <string name="settings_page_rumble_desc">Pulsos hápticos enquanto os chats pensam, chamam ferramentas e terminam</string>
-    <string name="rumble_title">AH Rumble</string>
+    <string name="rumble_title">Rumble</string>
     <string name="rumble_desc">Sinta um pulso quando uma conversa passa para uma nova etapa, como pensar, chamar uma ferramenta, escrever a resposta ou terminar.</string>
     <string name="rumble_where_title">Onde vibra</string>
     <string name="rumble_in_chat">Chat</string>
@@ -32,7 +32,7 @@
     <string name="rumble_flow_title">Vibração enquanto escreve</string>
     <string name="rumble_flow_desc">Uma vibração suave e relaxante enquanto uma resposta do Chat chega. Visuais ricos têm uma vibração própria, mais lenta. Apenas no Chat.</string>
     <string name="rumble_flow_status_system">Usando a háptica avançada do seu celular.</string>
-    <string name="rumble_flow_status_custom">Este celular não tem háptica avançada, então são usados os pulsos próprios do AH Rumble.</string>
+    <string name="rumble_flow_status_custom">Este celular não tem háptica avançada, então são usados os pulsos próprios do Rumble.</string>
     <string name="rumble_flow_try">Sentir o fluxo</string>
     <string name="rumble_cue_think">Pensando</string>
     <string name="rumble_cue_think_desc">O modelo volta a pensar.</string>
@@ -64,5 +64,5 @@
     <string name="rumble_spacing_hint">Pulsos mais próximos que isso são ignorados, para que rajadas de ferramentas fiquem calmas.</string>
     <string name="rumble_battery_saver">Pausar na economia de bateria</string>
     <string name="rumble_battery_saver_desc">Ignora os pulsos enquanto a economia de bateria está ativa.</string>
-    <string name="rumble_reset">Redefinir AH Rumble</string>
+    <string name="rumble_reset">Redefinir Rumble</string>
 </resources>

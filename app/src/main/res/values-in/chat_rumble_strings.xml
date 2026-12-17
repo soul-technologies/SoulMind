@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="settings_page_rumble_title">AH Rumble</string>
+    <string name="settings_page_rumble_title">Rumble</string>
     <string name="settings_page_rumble_desc">Getaran haptik saat chat berpikir, memanggil alat, dan selesai</string>
-    <string name="rumble_title">AH Rumble</string>
+    <string name="rumble_title">Rumble</string>
     <string name="rumble_desc">Rasakan getaran saat percakapan berpindah ke langkah baru, seperti berpikir, memanggil alat, menulis jawaban, atau selesai.</string>
     <string name="rumble_where_title">Di mana bergetar</string>
     <string name="rumble_in_chat">Chat</string>
@@ -32,7 +32,7 @@
     <string name="rumble_flow_title">Getar saat menulis</string>
     <string name="rumble_flow_desc">Getaran lembut dan menenangkan selama balasan Obrolan masuk. Visual kaya punya getaran sendiri yang lebih lambat. Hanya untuk Obrolan.</string>
     <string name="rumble_flow_status_system">Menggunakan haptik canggih di ponsel Anda.</string>
-    <string name="rumble_flow_status_custom">Ponsel ini tidak punya haptik canggih, jadi denyut bawaan AH Rumble yang dipakai.</string>
+    <string name="rumble_flow_status_custom">Ponsel ini tidak punya haptik canggih, jadi denyut bawaan Rumble yang dipakai.</string>
     <string name="rumble_flow_try">Rasakan alirannya</string>
     <string name="rumble_cue_think">Berpikir</string>
     <string name="rumble_cue_think_desc">Model kembali berpikir.</string>
@@ -64,5 +64,5 @@
     <string name="rumble_spacing_hint">Getaran yang lebih rapat dari ini dilewati agar rentetan panggilan alat tetap tenang.</string>
     <string name="rumble_battery_saver">Jeda saat penghemat baterai</string>
     <string name="rumble_battery_saver_desc">Lewati getaran saat penghemat baterai aktif.</string>
-    <string name="rumble_reset">Setel ulang AH Rumble</string>
+    <string name="rumble_reset">Setel ulang Rumble</string>
 </resources>

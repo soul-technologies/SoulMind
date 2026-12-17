@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="settings_page_rumble_title">"AH Rumble"</string>
+    <string name="settings_page_rumble_title">"Rumble"</string>
     <string name="settings_page_rumble_desc">"ระบบสัมผัสจะสั่นเมื่อแชทคิด เรียกใช้เครื่องมือ และเสร็จสิ้น"</string>
-    <string name="rumble_title">"AH Rumble"</string>
+    <string name="rumble_title">"Rumble"</string>
     <string name="rumble_desc">"รับรู้การสั่นเมื่อการสนทนาเข้าสู่ขั้นตอนใหม่ เช่น การคิด การเรียกเครื่องมือ การเขียนคำตอบ หรือการทำงานเสร็จสิ้น"</string>
     <string name="rumble_where_title">"ตำแหน่งที่ใช้การสั่น"</string>
     <string name="rumble_in_chat">"Chat"</string>
@@ -32,7 +32,7 @@
     <string name="rumble_flow_title">"ดังก้องในขณะที่เขียน"</string>
     <string name="rumble_flow_desc">"เสียงก้องที่นุ่มนวลและผ่อนคลายตราบเท่าที่การตอบกลับของ Chat เข้ามา ภาพที่สมบูรณ์จะทำให้เสียงก้องช้าลงในแบบของตัวเอง Chat เท่านั้น"</string>
     <string name="rumble_flow_status_system">"การใช้ระบบสัมผัสขั้นสูงในโทรศัพท์ของคุณ"</string>
-    <string name="rumble_flow_status_custom">"โทรศัพท์เครื่องนี้ไม่มีระบบสัมผัสขั้นสูง ดังนั้นจึงใช้พัลส์ของ AH Rumble แทน"</string>
+    <string name="rumble_flow_status_custom">"โทรศัพท์เครื่องนี้ไม่มีระบบสัมผัสขั้นสูง ดังนั้นจึงใช้พัลส์ของ Rumble แทน"</string>
     <string name="rumble_flow_try">"รู้สึกถึงการไหล"</string>
     <string name="rumble_cue_think">"กำลังคิด"</string>
     <string name="rumble_cue_think_desc">"โมเดลกลับไปสู่การคิด"</string>
@@ -64,5 +64,5 @@
     <string name="rumble_spacing_hint">"พัลส์ที่อยู่ใกล้กันกว่านี้จะถูกข้ามไป ดังนั้นการเรียกใช้เครื่องมือที่ระเบิดออกมาจึงสงบสติอารมณ์"</string>
     <string name="rumble_battery_saver">"หยุดชั่วคราวในโหมดประหยัดแบตเตอรี่"</string>
     <string name="rumble_battery_saver_desc">"ข้ามจังหวะขณะเปิดโหมดประหยัดแบตเตอรี่"</string>
-    <string name="rumble_reset">"รีเซ็ต AH Rumble"</string>
+    <string name="rumble_reset">"รีเซ็ต Rumble"</string>
 </resources>

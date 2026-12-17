@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="settings_page_rumble_title">"AH Rumble"</string>
+    <string name="settings_page_rumble_title">"Rumble"</string>
     <string name="settings_page_rumble_desc">"Denyutan haptik semasa sembang berfikir, memanggil alat dan selesai"</string>
-    <string name="rumble_title">"AH Rumble"</string>
+    <string name="rumble_title">"Rumble"</string>
     <string name="rumble_desc">"Rasa berdenyut apabila perbualan bergerak ke langkah baharu, seperti berfikir, panggilan alat, menulis balasan atau menamatkan."</string>
     <string name="rumble_where_title">"Tempat getaran digunakan"</string>
     <string name="rumble_in_chat">"Chat"</string>
@@ -32,7 +32,7 @@
     <string name="rumble_flow_title">"Bergemuruh semasa ia menulis"</string>
     <string name="rumble_flow_desc">"Gemuruh yang lancar dan menenangkan selagi balasan Chat masuk. Visual yang kaya mendapat gemuruh yang lebih perlahan. Chat sahaja."</string>
     <string name="rumble_flow_status_system">"Menggunakan haptik canggih telefon anda."</string>
-    <string name="rumble_flow_status_custom">"Telefon ini tidak mempunyai haptik lanjutan, jadi denyutan AH Rumble sendiri digunakan sebaliknya."</string>
+    <string name="rumble_flow_status_custom">"Telefon ini tidak mempunyai haptik lanjutan, jadi denyutan Rumble sendiri digunakan sebaliknya."</string>
     <string name="rumble_flow_try">"Rasai alirannya"</string>
     <string name="rumble_cue_think">"Berfikir"</string>
     <string name="rumble_cue_think_desc">"Model itu kembali berfikir."</string>
@@ -64,5 +64,5 @@
     <string name="rumble_spacing_hint">"Denyutan yang lebih rapat daripada ini dilangkau, jadi letusan panggilan alat kekal tenang."</string>
     <string name="rumble_battery_saver">"Jeda dalam penjimat bateri"</string>
     <string name="rumble_battery_saver_desc">"Langkau denyutan semasa penjimat bateri dihidupkan."</string>
-    <string name="rumble_reset">"Tetapkan semula AH Rumble"</string>
+    <string name="rumble_reset">"Tetapkan semula Rumble"</string>
 </resources>

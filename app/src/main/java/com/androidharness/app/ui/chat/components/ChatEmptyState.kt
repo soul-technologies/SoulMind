@@ -185,7 +185,16 @@ internal fun ChatEmptyState(
                         agentSetup()
                     }
                     Spacer(Modifier.height(12.dp))
-                    ChatSupportLinks()
+                    Text(
+                        "AHMED ADEL",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        "Soul Technologies",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
+                    )
                 }
             }
         }
@@ -427,51 +436,3 @@ private fun StarterChips(starters: List<ChatStarter>, onTap: (ChatStarter) -> Un
     }
 }
 
-/** Donation and community stay available but quiet, away from the starters. */
-@Composable
-private fun ChatSupportLinks() {
-    val context = LocalContext.current
-    val noBrowserCoffee = stringResource(R.string.ui_no_browser_available_visit_buymeacoffee_com_sanuj7)
-    val noBrowserDiscord = stringResource(R.string.discord_no_browser)
-    fun open(url: String, fallback: String) {
-        try {
-            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
-        } catch (_: ActivityNotFoundException) {
-            Toast.makeText(context, fallback, Toast.LENGTH_LONG).show()
-        }
-    }
-    Column(Modifier.fillMaxWidth().widthIn(max = 420.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        DonationFundingNotice()
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), modifier = Modifier.fillMaxWidth()) {
-            SupportChip(
-                painterResource(R.drawable.ic_buy_me_a_coffee), Color(0xFFFFDD00), null,
-                stringResource(R.string.ui_donate), stringResource(R.string.ui_open_buy_me_a_coffee),
-            ) { open(DONATION_URL, noBrowserCoffee) }
-            SupportChip(
-                painterResource(R.drawable.ic_discord), DiscordBlurple, Color.White,
-                stringResource(R.string.chat_support_discord), stringResource(R.string.discord_open_invite),
-            ) { open(DISCORD_INVITE_URL, noBrowserDiscord) }
-        }
-    }
-}
-
-@Composable
-private fun SupportChip(icon: Painter, badge: Color, tint: Color?, label: String, clickLabel: String, onClick: () -> Unit) {
-    val scheme = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(50)
-    Row(
-        Modifier
-            .clip(shape)
-            .clickable(role = Role.Button, onClickLabel = clickLabel, onClick = onClick)
-            .heightIn(min = 44.dp)
-            .padding(start = 8.dp, end = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(Modifier.size(24.dp).background(badge, RoundedCornerShape(50)), contentAlignment = Alignment.Center) {
-            if (tint != null) Icon(icon, null, Modifier.size(14.dp), tint = tint)
-            else Image(icon, null, Modifier.size(18.dp))
-        }
-        Spacer(Modifier.width(8.dp))
-        Text(label, style = MaterialTheme.typography.labelLarge, color = scheme.onSurfaceVariant)
-    }
-}

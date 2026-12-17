@@ -1152,6 +1152,7 @@
     <string name="ui_androidharness_is_built_on_open_source_work">"بُني SoulMind على أعمال مفتوحة المصدر واستلهم أفكاراً من الوكلاء الذين سبقوه."</string>
     <string name="ui_built_with">"بُني باستخدام"</string>
     <string name="ui_inspired_by">"مستوحى من"</string>
+    <string name="settings_credit_androidharness">"مبني على AndroidHarness من Sanuu7، برخصة MIT"</string>
     <string name="ui_every_project_keeps_its_own_license_androidharness">"يحتفظ كل مشروع بترخيصه الخاص. لا يرتبط SoulMind بهذه المشاريع رسمياً."</string>
     <string name="ui_exported_chats_messages">"صُدّرت %1$s محادثة (%2$s رسالة و%3$s ذكرى)."</string>
     <string name="ui_export_failed">"فشل التصدير."</string>

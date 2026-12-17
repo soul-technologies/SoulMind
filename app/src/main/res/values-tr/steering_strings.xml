@@ -2,7 +2,7 @@
 <resources>
     <string name="steering_group">"Ajan çalışırken"</string>
     <string name="settings_anchor_steering">"Görevin ortasında gönderilen iletiler"</string>
-    <string name="steering_mode_auto">"AH Auto"</string>
+    <string name="steering_mode_auto">"Auto"</string>
     <string name="steering_mode_auto_desc">"Ajan, mevcut adımından sonra mesajınızı okur ve devam eder. Çalışan aletler asla kesintiye uğramaz. Görev zaten bittiyse mesaj bir sonraki turda başlar."</string>
     <string name="steering_mode_after_task">"Görevden sonra"</string>
     <string name="steering_mode_after_task_desc">"Mesajınız tüm görev bitene kadar bekler, ardından yeni bir dönüş başlatır."</string>

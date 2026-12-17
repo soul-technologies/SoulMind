@@ -2,7 +2,7 @@
 <resources>
     <string name="steering_group">Während der Agent arbeitet</string>
     <string name="settings_anchor_steering">Nachrichten während einer Aufgabe</string>
-    <string name="steering_mode_auto">AH Auto</string>
+    <string name="steering_mode_auto">Auto</string>
     <string name="steering_mode_auto_desc">Der Agent liest deine Nachricht nach seinem aktuellen Schritt und macht weiter. Laufende Tools werden nie unterbrochen. Ist die Aufgabe schon beendet, startet die Nachricht die nächste Runde.</string>
     <string name="steering_mode_after_task">Nach der Aufgabe</string>
     <string name="steering_mode_after_task_desc">Deine Nachricht wartet, bis die ganze Aufgabe fertig ist, und startet dann eine neue Runde.</string>

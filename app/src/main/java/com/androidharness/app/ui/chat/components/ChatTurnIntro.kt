@@ -40,14 +40,14 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.androidharness.app.ui.common.HarnessActivityLogo
+import com.androidharness.app.ui.common.SoulMindRing
 import com.androidharness.app.ui.common.LogoShape
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
-private const val WORDMARK = "Android Harness"
+private const val WORDMARK = "SoulMind"
 
 /** Material's emphasized decelerate curve: quick start, long soft landing. */
 private val Emphasized = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
@@ -107,7 +107,7 @@ internal fun ChatTurnIntro(started: Boolean, onFinished: () -> Unit, modifier: M
                     size = size.copy(width = size.width - 2.dp.toPx(), height = size.height - 2.dp.toPx()),
                     style = Stroke(1.3.dp.toPx(), cap = StrokeCap.Round))
             }
-            HarnessActivityLogo(shape, scheme.primary, Modifier.size(15.dp))
+            SoulMindRing(scheme.primary, Modifier.size(15.dp))
         }
         // Unrolls out of the glyph and rolls back into it: a left-anchored clip, not a scale.
         Box(Modifier.unroll { reveal.value }) {

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="settings_page_rumble_title">"AH Rumble"</string>
+    <string name="settings_page_rumble_title">"Rumble"</string>
     <string name="settings_page_rumble_desc">"Haptic pulses habang nag-iisip ang mga chat, tumawag sa mga tool at natapos"</string>
-    <string name="rumble_title">"AH Rumble"</string>
+    <string name="rumble_title">"Rumble"</string>
     <string name="rumble_desc">"Pakiramdam ang isang pulso kapag ang isang pag-uusap ay lumipat sa isang bagong hakbang, tulad ng pag-iisip, isang tool na tawag, pagsusulat ng tugon o pagtatapos."</string>
     <string name="rumble_where_title">"Kung saan ito dumadagundong"</string>
     <string name="rumble_in_chat">"Chat"</string>
@@ -32,7 +32,7 @@
     <string name="rumble_flow_title">"Dumagundong habang nagsusulat ito"</string>
     <string name="rumble_flow_desc">"Isang maayos at nakapapawing pagod na dagundong hangga\'t may darating na Chat na tugon. Ang mga rich visual ay nakakakuha ng sarili nitong mas mabagal na dagundong. Chat lang."</string>
     <string name="rumble_flow_status_system">"Gamit ang advanced haptics ng iyong telepono."</string>
-    <string name="rumble_flow_status_custom">"Ang teleponong ito ay walang mga advanced na haptics, kaya ang sariling pulso ng AH Rumble ang ginagamit sa halip."</string>
+    <string name="rumble_flow_status_custom">"Ang teleponong ito ay walang mga advanced na haptics, kaya ang sariling pulso ng Rumble ang ginagamit sa halip."</string>
     <string name="rumble_flow_try">"Pakiramdam ang daloy"</string>
     <string name="rumble_cue_think">"Nag-iisip"</string>
     <string name="rumble_cue_think_desc">"Bumalik sa pag-iisip ang modelo."</string>
@@ -64,5 +64,5 @@
     <string name="rumble_spacing_hint">"Ang mga pulso na magkakalapit kaysa dito ay nilaktawan, kaya ang mga pagsabog ng mga tawag sa tool ay mananatiling kalmado."</string>
     <string name="rumble_battery_saver">"I-pause sa battery saver"</string>
     <string name="rumble_battery_saver_desc">"Laktawan ang mga pulso habang naka-on ang pangtipid ng baterya."</string>
-    <string name="rumble_reset">"I-reset ang AH Rumble"</string>
+    <string name="rumble_reset">"I-reset ang Rumble"</string>
 </resources>

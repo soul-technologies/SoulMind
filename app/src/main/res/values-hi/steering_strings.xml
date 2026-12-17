@@ -2,7 +2,7 @@
 <resources>
     <string name="steering_group">"जबकि एजेंट काम करता है"</string>
     <string name="settings_anchor_steering">"कार्य के बीच में संदेश भेजे गए"</string>
-    <string name="steering_mode_auto">"AH Auto"</string>
+    <string name="steering_mode_auto">"Auto"</string>
     <string name="steering_mode_auto_desc">"एजेंट आपके संदेश को उसके वर्तमान चरण के बाद पढ़ता है और जारी रखता है। चलने वाले उपकरण कभी बाधित नहीं होते। यदि कार्य पहले ही समाप्त हो चुका है, तो संदेश अगला चरण शुरू करता है।"</string>
     <string name="steering_mode_after_task">"कार्य के बाद"</string>
     <string name="steering_mode_after_task_desc">"आपका संदेश पूरा कार्य समाप्त होने तक प्रतीक्षा करता है, फिर एक नया मोड़ शुरू होता है।"</string>

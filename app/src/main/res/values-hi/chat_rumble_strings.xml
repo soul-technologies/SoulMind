@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="settings_page_rumble_title">"AH Rumble"</string>
+    <string name="settings_page_rumble_title">"Rumble"</string>
     <string name="settings_page_rumble_desc">"चैट के दौरान हैप्टिक स्पंदन सोचते हैं, टूल कॉल करते हैं और समाप्त करते हैं"</string>
-    <string name="rumble_title">"AH Rumble"</string>
+    <string name="rumble_title">"Rumble"</string>
     <string name="rumble_desc">"जब बातचीत किसी नए चरण पर जाती है, जैसे सोचना, टूल कॉल करना, उत्तर लिखना या समाप्त करना, तब धड़कन महसूस करें।"</string>
     <string name="rumble_where_title">"जहां यह गड़गड़ाहट करता है"</string>
     <string name="rumble_in_chat">"Chat"</string>
@@ -32,7 +32,7 @@
     <string name="rumble_flow_title">"लिखते समय गड़गड़ाहट"</string>
     <string name="rumble_flow_desc">"जब तक Chat उत्तर आ रहा है तब तक एक सहज, सुखदायक गड़गड़ाहट। समृद्ध दृश्यों को अपनी धीमी गड़गड़ाहट मिलती है। केवल Chat।"</string>
     <string name="rumble_flow_status_system">"अपने फ़ोन के उन्नत हैप्टिक्स का उपयोग करना।"</string>
-    <string name="rumble_flow_status_custom">"इस फोन में कोई उन्नत हैप्टिक्स नहीं है, इसलिए इसके बजाय AH Rumble की अपनी दालों का उपयोग किया जाता है।"</string>
+    <string name="rumble_flow_status_custom">"इस फोन में कोई उन्नत हैप्टिक्स नहीं है, इसलिए इसके बजाय Rumble की अपनी दालों का उपयोग किया जाता है।"</string>
     <string name="rumble_flow_try">"प्रवाह को महसूस करो"</string>
     <string name="rumble_cue_think">"सोच रहा हूँ"</string>
     <string name="rumble_cue_think_desc">"मॉडल वापस सोच में पड़ जाती है।"</string>
@@ -64,5 +64,5 @@
     <string name="rumble_spacing_hint">"इससे एक दूसरे के करीब आने वाली दालों को छोड़ दिया जाता है, इसलिए टूल कॉल का विस्फोट शांत रहता है।"</string>
     <string name="rumble_battery_saver">"बैटरी सेवर में रोकें"</string>
     <string name="rumble_battery_saver_desc">"बैटरी सेवर चालू होने पर पल्स छोड़ें।"</string>
-    <string name="rumble_reset">"AH Rumble रीसेट करें"</string>
+    <string name="rumble_reset">"Rumble रीसेट करें"</string>
 </resources>

@@ -2,7 +2,7 @@
 <resources>
     <string name="steering_group">Пока агент работает</string>
     <string name="settings_anchor_steering">Сообщения во время задачи</string>
-    <string name="steering_mode_auto">AH Auto</string>
+    <string name="steering_mode_auto">Auto</string>
     <string name="steering_mode_auto_desc">Агент прочитает ваше сообщение после текущего шага и продолжит работу. Запущенные инструменты никогда не прерываются. Если задача уже завершена, сообщение начнёт следующий ход.</string>
     <string name="steering_mode_after_task">После задачи</string>
     <string name="steering_mode_after_task_desc">Сообщение ждёт, пока вся задача не завершится, а затем начинает новый ход.</string>

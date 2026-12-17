@@ -9,10 +9,10 @@
     <string name="tips_search_desc">"Tunjukkan atau sembunyikan petua ciri semasa tugasan dijalankan"</string>
     <string name="tip_btw">"Soalan pantas semasa ejen bekerja? Taip /btw dan soalan anda. Ia melihat segala-galanya setakat ini dan tidak pernah menyertai sembang."</string>
     <string name="tip_steer_auto">"Mesej yang anda hantar sekarang dibaca selepas langkah semasa ejen, jadi anda boleh menukar haluan tanpa menghentikannya."</string>
-    <string name="tip_steer_after">"Mesej yang anda hantar sekarang tunggu sehingga tugasan selesai. Beralih kepada AH Auto untuk mengemudi tugas pertengahan ejen."</string>
+    <string name="tip_steer_after">"Mesej yang anda hantar sekarang tunggu sehingga tugasan selesai. Beralih kepada Auto untuk mengemudi tugas pertengahan ejen."</string>
     <string name="tip_permissions">"Pilih kekerapan ejen bertanya sebelum bertindak, daripada mengesahkan segala-galanya kepada akses penuh."</string>
     <string name="tip_chat_agents">"Simpan ejen sembang dengan fail arahan, model, nada dan pengetahuan mereka sendiri, kemudian pilih satu daripada komposer."</string>
-    <string name="tip_rumble">"Hidupkan AH Rumble untuk merasakan panggilan alat dan berfikir sebagai haptik lembut."</string>
+    <string name="tip_rumble">"Hidupkan Rumble untuk merasakan panggilan alat dan berfikir sebagai haptik lembut."</string>
     <string name="tip_background">"Biarkan tugasan terus berjalan apabila anda meninggalkan apl."</string>
     <string name="tip_plan">"Taip /plan untuk meminta ejen meneroka dan merancang terlebih dahulu, tanpa mengubah sebarang fail."</string>
     <string name="tip_cost">"Taip /cost untuk melihat perbelanjaan sembang ini dan jumlah cache gesaan yang disimpan."</string>

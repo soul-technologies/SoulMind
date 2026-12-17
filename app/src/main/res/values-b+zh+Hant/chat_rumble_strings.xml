@@ -1,8 +1,8 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="settings_page_rumble_title">"AH Rumble"</string>
+    <string name="settings_page_rumble_title">"Rumble"</string>
     <string name="settings_page_rumble_desc">"聊天思考、呼叫工具和完成時的觸感反饋"</string>
-    <string name="rumble_title">"AH Rumble"</string>
+    <string name="rumble_title">"Rumble"</string>
     <string name="rumble_desc">"當對話進入新的步驟（如思考、呼叫工具、撰寫回復或完成）時，手機會震動提示。"</string>
     <string name="rumble_where_title">"在哪裡震動"</string>
     <string name="rumble_in_chat">"聊天"</string>
@@ -32,7 +32,7 @@
     <string name="rumble_flow_title">"書寫時震動"</string>
     <string name="rumble_flow_desc">"聊天回覆到來期間持續柔和舒緩的震動。豐富的可視內容有自己更緩慢的震動。僅限聊天。"</string>
     <string name="rumble_flow_status_system">"正在使用手機的高階觸覺反饋。"</string>
-    <string name="rumble_flow_status_custom">"此手機沒有高階觸覺反饋，因此改用 AH Rumble 自帶的脈衝。"</string>
+    <string name="rumble_flow_status_custom">"此手機沒有高階觸覺反饋，因此改用 Rumble 自帶的脈衝。"</string>
     <string name="rumble_flow_try">"感受節奏"</string>
     <string name="rumble_cue_think">"思考"</string>
     <string name="rumble_cue_think_desc">"模型重新開始思考。"</string>
@@ -64,5 +64,5 @@
     <string name="rumble_spacing_hint">"比此更近的震動會被跳過，讓連續的工具呼叫保持平靜。"</string>
     <string name="rumble_battery_saver">"省電模式下暫停"</string>
     <string name="rumble_battery_saver_desc">"省電模式開啟時跳過震動。"</string>
-    <string name="rumble_reset">"重置 AH Rumble"</string>
+    <string name="rumble_reset">"重置 Rumble"</string>
 </resources>

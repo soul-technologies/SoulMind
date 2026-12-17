@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="settings_page_rumble_title">"AH Rumble"</string>
+    <string name="settings_page_rumble_title">"Rumble"</string>
     <string name="settings_page_rumble_desc">"চ্যাট মনে হিসাবে Haptic ডাল, কল টুল এবং শেষ"</string>
-    <string name="rumble_title">"AH Rumble"</string>
+    <string name="rumble_title">"Rumble"</string>
     <string name="rumble_desc">"যখন একটি কথোপকথন একটি নতুন ধাপে চলে যায়, যেমন চিন্তা করা, একটি টুল কল, উত্তর লেখা বা শেষ করা।"</string>
     <string name="rumble_where_title">"যেখানে গর্জন করছে"</string>
     <string name="rumble_in_chat">"Chat"</string>
@@ -32,7 +32,7 @@
     <string name="rumble_flow_title">"এটা লেখার সময় গর্জন"</string>
     <string name="rumble_flow_desc">"যতক্ষণ পর্যন্ত একটি Chat উত্তর আসছে ততক্ষণ একটি মসৃণ, প্রশান্তিদায়ক গর্জন৷ শুধুমাত্র Chat।"</string>
     <string name="rumble_flow_status_system">"আপনার ফোনের উন্নত হ্যাপটিক্স ব্যবহার করে।"</string>
-    <string name="rumble_flow_status_custom">"এই ফোনে কোন উন্নত হ্যাপটিক্স নেই, তাই এর পরিবর্তে AH Rumble এর নিজস্ব ডাল ব্যবহার করা হয়।"</string>
+    <string name="rumble_flow_status_custom">"এই ফোনে কোন উন্নত হ্যাপটিক্স নেই, তাই এর পরিবর্তে Rumble এর নিজস্ব ডাল ব্যবহার করা হয়।"</string>
     <string name="rumble_flow_try">"প্রবাহ অনুভব করুন"</string>
     <string name="rumble_cue_think">"ভাবছেন"</string>
     <string name="rumble_cue_think_desc">"মডেল চিন্তা ফিরে যায়."</string>
@@ -64,5 +64,5 @@
     <string name="rumble_spacing_hint">"এর চেয়ে কাছাকাছি ডালগুলি এড়িয়ে যায়, তাই টুল কলের বিস্ফোরণ শান্ত থাকে।"</string>
     <string name="rumble_battery_saver">"ব্যাটারি সেভারে বিরতি দিন"</string>
     <string name="rumble_battery_saver_desc">"ব্যাটারি সেভার চালু থাকা অবস্থায় ডাল এড়িয়ে যান।"</string>
-    <string name="rumble_reset">"AH Rumble রিসেট করুন"</string>
+    <string name="rumble_reset">"Rumble রিসেট করুন"</string>
 </resources>

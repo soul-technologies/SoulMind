@@ -2,7 +2,7 @@
 <resources>
     <string name="steering_group">エージェントの作業中</string>
     <string name="settings_anchor_steering">タスク中に送ったメッセージ</string>
-    <string name="steering_mode_auto">AH Auto</string>
+    <string name="steering_mode_auto">Auto</string>
     <string name="steering_mode_auto_desc">エージェントは現在のステップの後にメッセージを読み、そのまま作業を続けます。実行中のツールが中断されることはありません。タスクがすでに終わっていれば、メッセージが次のターンを始めます。</string>
     <string name="steering_mode_after_task">タスクの後</string>
     <string name="steering_mode_after_task_desc">メッセージはタスク全体が終わるまで待ち、その後新しいターンを始めます。</string>

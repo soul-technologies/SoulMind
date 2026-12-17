@@ -2,7 +2,7 @@ package com.androidharness.app.ui.chat.components
 
 import com.androidharness.app.R
 import androidx.compose.animation.togetherWith
-import com.androidharness.app.ui.common.HarnessActivityLogo
+import com.androidharness.app.ui.common.SoulMindRing
 import com.androidharness.app.ui.common.LogoShape
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.RepeatMode
@@ -96,7 +96,7 @@ internal fun AgentStatusBar(action: String?, busy: Boolean, shape: LogoShape = L
                 .background(scheme.surface)
                 .padding(horizontal = 14.dp, vertical = 6.dp),
         ) {
-            HarnessActivityLogo(shape, scheme.primary, Modifier.size(18.dp), animate = motion)
+            SoulMindRing(scheme.primary, Modifier.size(18.dp))
             Spacer(Modifier.width(10.dp))
             androidx.compose.animation.AnimatedContent(action.orEmpty(), transitionSpec = {
                 (androidx.compose.animation.slideInVertically(tween(240)) { it } + fadeIn(tween(200))) togetherWith

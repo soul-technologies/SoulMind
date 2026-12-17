@@ -9,10 +9,10 @@
     <string name="tips_search_desc">タスク実行中のヒントを表示または非表示にします</string>
     <string name="tip_btw">エージェントの作業中にちょっと質問したいときは、/btw と質問を入力します。これまでの内容をすべて踏まえて答え、チャットには残りません。</string>
     <string name="tip_steer_auto">今送ったメッセージは、エージェントが現在のステップを終えた後に読まれます。止めずに方向を変えられます。</string>
-    <string name="tip_steer_after">今送ったメッセージはタスクが終わるまで待ちます。タスクの途中で指示したいときは AH Auto に切り替えてください。</string>
+    <string name="tip_steer_after">今送ったメッセージはタスクが終わるまで待ちます。タスクの途中で指示したいときは Auto に切り替えてください。</string>
     <string name="tip_permissions">エージェントが操作前に確認する頻度を、すべて確認からフルアクセスまで選べます。</string>
     <string name="tip_chat_agents">指示、モデル、口調、ナレッジファイルを持つチャットエージェントを保存し、入力欄から選べます。</string>
-    <string name="tip_rumble">AH Rumble をオンにすると、ツール呼び出しや思考をやさしい振動で感じられます。</string>
+    <string name="tip_rumble">Rumble をオンにすると、ツール呼び出しや思考をやさしい振動で感じられます。</string>
     <string name="tip_background">アプリを離れてもタスクを実行し続けられます。</string>
     <string name="tip_plan">/plan と入力すると、エージェントはファイルを変更せずにまず調査して計画を立てます。</string>
     <string name="tip_cost">/cost と入力すると、このチャットの費用とプロンプトキャッシュによる節約額を確認できます。</string>

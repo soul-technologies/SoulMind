@@ -2,7 +2,7 @@
 <resources>
     <string name="steering_group">"Trong khi trợ lý hoạt động"</string>
     <string name="settings_anchor_steering">"Tin nhắn được gửi giữa nhiệm vụ"</string>
-    <string name="steering_mode_auto">"AH Auto"</string>
+    <string name="steering_mode_auto">"Auto"</string>
     <string name="steering_mode_auto_desc">"Trợ lý đọc tin nhắn của bạn sau bước hiện tại và tiếp tục. Công cụ đang chạy không bao giờ bị gián đoạn. Nếu nhiệm vụ đã kết thúc, tin nhắn sẽ bắt đầu ở lượt tiếp theo."</string>
     <string name="steering_mode_after_task">"Sau nhiệm vụ"</string>
     <string name="steering_mode_after_task_desc">"Tin nhắn của bạn đợi cho đến khi toàn bộ nhiệm vụ kết thúc, sau đó bắt đầu một lượt mới."</string>

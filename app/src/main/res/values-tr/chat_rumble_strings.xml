@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="settings_page_rumble_title">"AH Rumble"</string>
+    <string name="settings_page_rumble_title">"Rumble"</string>
     <string name="settings_page_rumble_desc">"Sohbetler düşünürken, araçları çağırırken ve bitirirken dokunsal darbeler"</string>
-    <string name="rumble_title">"AH Rumble"</string>
+    <string name="rumble_title">"Rumble"</string>
     <string name="rumble_desc">"Konuşma, düşünme, araç çağırma, yanıt yazma veya bitirme gibi yeni bir adıma geçtiğinde nabzı hissedin."</string>
     <string name="rumble_where_title">"Titreşimin kullanılacağı yerler"</string>
     <string name="rumble_in_chat">"Chat"</string>
@@ -32,7 +32,7 @@
     <string name="rumble_flow_title">"Yazarken gürlüyor"</string>
     <string name="rumble_flow_desc">"Chat yanıtı geldiği sürece yumuşak, rahatlatıcı bir uğultu. Zengin görseller kendi daha yavaş uğultusunu alır. Yalnızca Chat."</string>
     <string name="rumble_flow_status_system">"Telefonunuzun gelişmiş dokunsal özelliklerini kullanma."</string>
-    <string name="rumble_flow_status_custom">"Bu telefonda gelişmiş bir dokunma teknolojisi bulunmadığından bunun yerine AH Rumble\'ın kendi titreşimleri kullanılıyor."</string>
+    <string name="rumble_flow_status_custom">"Bu telefonda gelişmiş bir dokunma teknolojisi bulunmadığından bunun yerine Rumble\'ın kendi titreşimleri kullanılıyor."</string>
     <string name="rumble_flow_try">"Akışı hissedin"</string>
     <string name="rumble_cue_think">"Düşünme"</string>
     <string name="rumble_cue_think_desc">"Model düşünmeye geri dönüyor."</string>
@@ -64,5 +64,5 @@
     <string name="rumble_spacing_hint">"Birbirine bundan daha yakın olan darbeler atlanır, böylece araç çağrılarının patlamaları sakin kalır."</string>
     <string name="rumble_battery_saver">"Pil tasarrufunda duraklat"</string>
     <string name="rumble_battery_saver_desc">"Pil tasarrufu açıkken darbeleri atlayın."</string>
-    <string name="rumble_reset">"AH Rumble\'ı sıfırla"</string>
+    <string name="rumble_reset">"Rumble\'ı sıfırla"</string>
 </resources>

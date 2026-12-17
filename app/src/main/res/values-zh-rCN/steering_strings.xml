@@ -2,7 +2,7 @@
 <resources>
     <string name="steering_group">智能体工作时</string>
     <string name="settings_anchor_steering">任务进行中发送的消息</string>
-    <string name="steering_mode_auto">AH Auto</string>
+    <string name="steering_mode_auto">Auto</string>
     <string name="steering_mode_auto_desc">智能体会在当前步骤结束后读取你的消息并继续工作，正在运行的工具不会被打断。如果任务已经结束，这条消息会开始下一轮。</string>
     <string name="steering_mode_after_task">任务结束后</string>
     <string name="steering_mode_after_task_desc">你的消息会等到整个任务完成，再开始新的一轮。</string>

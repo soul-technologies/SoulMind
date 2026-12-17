@@ -9,10 +9,10 @@
     <string name="tips_search_desc">"在任務執行時顯示或隱藏功能提示"</string>
     <string name="tip_btw">"智慧體工作時想快速問個問題？輸入 /btw 加上你的問題。它瞭解目前的一切，而且不會進入聊天記錄。"</string>
     <string name="tip_steer_auto">"你現在傳送的訊息會在智慧體完成當前步驟後被讀取，無需停止它就能調整方向。"</string>
-    <string name="tip_steer_after">"你現在傳送的訊息會等到任務結束。切換到 AH Auto 即可在任務進行中引導智慧體。"</string>
+    <string name="tip_steer_after">"你現在傳送的訊息會等到任務結束。切換到 Auto 即可在任務進行中引導智慧體。"</string>
     <string name="tip_permissions">"選擇智慧體在行動前詢問的頻率，從全部確認到完全訪問。"</string>
     <string name="tip_chat_agents">"儲存擁有獨立指令、模型、語氣和知識檔案的聊天智慧體，並在輸入框中選擇。"</string>
-    <string name="tip_rumble">"開啟 AH Rumble，用輕柔的振動感受工具呼叫和思考過程。"</string>
+    <string name="tip_rumble">"開啟 Rumble，用輕柔的振動感受工具呼叫和思考過程。"</string>
     <string name="tip_background">"離開應用後讓任務繼續執行。"</string>
     <string name="tip_plan">"輸入 /plan，讓智慧體先探索並制定計劃，不修改任何檔案。"</string>
     <string name="tip_cost">"輸入 /cost，檢視這個聊天的花費以及提示快取節省了多少。"</string>

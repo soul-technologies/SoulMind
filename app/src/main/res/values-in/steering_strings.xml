@@ -2,7 +2,7 @@
 <resources>
     <string name="steering_group">Saat agen bekerja</string>
     <string name="settings_anchor_steering">Pesan yang dikirim di tengah tugas</string>
-    <string name="steering_mode_auto">AH Auto</string>
+    <string name="steering_mode_auto">Auto</string>
     <string name="steering_mode_auto_desc">Agen membaca pesan Anda setelah langkah saat ini lalu melanjutkan. Alat yang sedang berjalan tidak pernah diinterupsi. Jika tugas sudah selesai, pesan memulai giliran berikutnya.</string>
     <string name="steering_mode_after_task">Setelah tugas</string>
     <string name="steering_mode_after_task_desc">Pesan Anda menunggu sampai seluruh tugas selesai, lalu memulai giliran baru.</string>
