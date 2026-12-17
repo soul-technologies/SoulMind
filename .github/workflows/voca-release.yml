@@ -19,7 +19,7 @@ on:
       - ".github/workflows/voca-release.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   release:
@@ -81,6 +81,17 @@ jobs:
           echo "archive sha256: $(sha256sum /tmp/espeak-arz-data.zip | cut -d' ' -f1)"
           echo "archive bytes: $(stat -c%s /tmp/espeak-arz-data.zip)"
 
+      # The archive the app already pins by hash. It is built from the same arz source as the
+      # library above, and the copy we publish is the exact one whose sha256 the app checks, so
+      # there is one archive to verify rather than two that look alike.
+      - name: Fetch the pinned eSpeak data archive
+        run: |
+          set -e
+          curl -sSL -o /tmp/espeak-arz-data.zip \
+            https://github.com/soul-technologies/MindApp/releases/download/v0.9.3/espeak-arz-data.zip
+          echo "7e605dc857358eac3b3bc5e1b8b555b703c27a453f773e41d96db8df9279ac5f  /tmp/espeak-arz-data.zip" | sha256sum -c -
+          echo "archive bytes: $(stat -c%s /tmp/espeak-arz-data.zip)"
+
       - name: Write the signing key
         env:
           KEYSTORE_B64: ${{ secrets.SOULMIND_KEYSTORE_B64 }}
@@ -135,6 +146,24 @@ jobs:
             echo "onnxruntime java refs: $(strings classes*.dex | grep -c 'ai/onnxruntime')"
             echo '```'
           } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # One release, two assets: the signed APK and the data archive the app downloads at first run.
+      # The tag is what "releases/latest/download" resolves against, so it must be the newest
+      # non-prerelease release in this repository.
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          TAG="v1.1"
+          APK=app/build/outputs/apk/release/app-release.apk
+          NOTES="SoulMind 1.1 with the on-device voice. Installs over 1.0 as an ordinary update. The voice files download on first use."
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK" /tmp/espeak-arz-data.zip --clobber
+          else
+            gh release create "$TAG" "$APK" /tmp/espeak-arz-data.zip --title "SoulMind $TAG" --notes "$NOTES"
+          fi
+          gh release view "$TAG" --json assets --jq '.assets[] | "\(.name) \(.size) \(.url)"'
 
       - name: Upload the release APK
         uses: actions/upload-artifact@v7
