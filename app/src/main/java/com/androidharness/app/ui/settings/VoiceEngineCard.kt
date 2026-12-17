@@ -375,7 +375,7 @@ private fun VocaSetupRow() {
                 message = null
                 progress = -1
                 scope.launch {
-                    val base = "https://github.com/soultechnologies/SoulMind/releases/latest/download"
+                    val base = "https://github.com/soul-technologies/SoulMind/releases/latest/download"
                     val dataErr = withContext(Dispatchers.IO) {
                         engine.provisionEspeak(base) { pct -> progress = pct }
                     }
