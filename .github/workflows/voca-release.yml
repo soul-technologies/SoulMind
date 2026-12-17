@@ -118,6 +118,8 @@ jobs:
           BT=$(ls -d "$SDK"/build-tools/* | sort -V | tail -1)
           NDKBIN="$SDK/ndk/27.2.12479018/toolchains/llvm/prebuilt/linux-x86_64/bin"
           READELF="$NDKBIN/llvm-readelf"
+          [ -x "$READELF" ] || READELF=$(command -v readelf || command -v llvm-readelf || echo "$NDKBIN/llvm-readelf")
+          echo "readelf tool: $READELF"
           APK=app/build/outputs/apk/release/app-release.apk
           rm -rf /tmp/apkx && mkdir -p /tmp/apkx && cd /tmp/apkx
           unzip -o -q "$GITHUB_WORKSPACE/$APK" 'lib/*' 'classes*.dex'
@@ -134,12 +136,12 @@ jobs:
             echo "-- libespeak-ng.so count: $(find lib -name 'libespeak-ng.so' | wc -l)"
             echo "-- version definitions and needs per .so"
             for f in $(find lib -name '*.so' | sort); do
-              defs=$("$READELF" -V "$f" 2>/dev/null | sed -n '/Version definition section/,/Version needs section/p' | grep -oE 'Name: VERS_[0-9.]+' | sed 's/Name: //' | sort -u | tr '\n' ',')
-              needs=$("$READELF" -V "$f" 2>/dev/null | sed -n '/Version needs section/,$p' | grep -oE 'Name: VERS_[0-9.]+' | sed 's/Name: //' | sort -u | tr '\n' ',')
+              defs=$("$READELF" -V "$f" 2>/dev/null | sed -n '/Version definition section/,/Version needs section/p' | grep -oE 'Name: VERS_[0-9.]+' | sed 's/Name: //' | sort -u | tr '\n' ',' || true)
+              needs=$("$READELF" -V "$f" 2>/dev/null | sed -n '/Version needs section/,$p' | grep -oE 'Name: VERS_[0-9.]+' | sed 's/Name: //' | sort -u | tr '\n' ',' || true)
               echo "$f defines=[$defs] needs=[$needs]"
             done
             echo "-- 16 KB page alignment (LOAD align) for arm64 libs"
-            for f in lib/arm64-v8a/*.so; do echo "$f $("$READELF" -lW "$f" | grep -m1 LOAD | awk '{print $NF}')"; done
+            for f in lib/arm64-v8a/*.so; do echo "$f $("$READELF" -lW "$f" 2>/dev/null | grep -m1 LOAD | awk '{print $NF}' || true)"; done
             echo "-- engine present in the dex"
             echo "VocaEspeak refs: $(strings classes*.dex | grep -c 'data/audio/voca/VocaEspeak')"
             echo "harness_espeak refs: $(strings classes*.dex | grep -c 'harness_espeak')"
