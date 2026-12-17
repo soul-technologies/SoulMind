@@ -11,9 +11,12 @@ name: Release APK (branch, voice)
 # no signing change.
 
 on:
-  # Manual only while a version is being assembled: the release is triggered once, at the end, so
-  # an intermediate push can never overwrite the tag with a half-built version.
   workflow_dispatch: {}
+  push:
+    branches: [voca-on-device]
+    paths:
+      - "app/**"
+      - ".github/workflows/voca-release.yml"
 
 permissions:
   contents: write
@@ -156,9 +159,9 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -e
-          TAG="v1.1"
+          TAG="v1.2"
           APK=app/build/outputs/apk/release/app-release.apk
-          NOTES="SoulMind 1.1 with the on-device voice. Installs over 1.0 as an ordinary update. The voice files download on first use."
+          NOTES="SoulMind 1.2 with the on-device voice, the brand pass and the credit line. Installs over 1.0 as an ordinary update. The voice files download on first use."
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$APK" /tmp/espeak-arz-data.zip --clobber
           else
