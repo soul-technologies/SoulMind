@@ -1380,4 +1380,6 @@
     <string name="stream_writes_title">Stream file writes as text</string>
     <string name="stream_writes_desc">Some servers, including several NVIDIA models, only send a file write once it is finished. For those models the agent writes the file into its reply instead, so you can watch it being written.</string>
     <string name="stream_writes_detected">Models detected so far: %1$d</string>
+    <string name="context_window_over_model">This conversation is bigger than this model can hold. Shorten it, or pick a model with more memory.</string>
+    <string name="context_window_over_model_code">The Code prompt is bigger than this model can hold. Use Chat instead, or pick a model with more memory.</string>
 </resources>
