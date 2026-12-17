@@ -103,9 +103,7 @@ fun SidebarBrandLogo(opened: Boolean, size: Dp, modifier: Modifier = Modifier, d
                 }
             }
         }
-        HarnessLogoMorph(LogoMorph.Discover, ink, progress = {
-            1f - easeInOut(phase(clock.value, 0.15f, 0.62f))
-        }, Modifier.size(size * 0.7f))
+        SoulMindRing(ink, Modifier.size(size * 0.7f))
     }
 }
 

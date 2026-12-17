@@ -148,6 +148,11 @@ internal fun ContextWindowPopover(
                 ThinLinearProgress(progress = { fraction }, modifier = Modifier.fillMaxWidth())
                 Text(remaining,
                     style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+                if (known && used >= limit) {
+                    Text(stringResource(if (state.conversation.isChat) R.string.context_window_over_model
+                        else R.string.context_window_over_model_code),
+                        style = MaterialTheme.typography.bodySmall, color = scheme.error)
+                }
             }
             Text(when {
                 !known -> pending
