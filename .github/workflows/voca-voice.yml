@@ -1,1 +1,129 @@
+name: Voice engine (branch)
 
+# Branch-only workflow for the on-device voice. It does not touch the release path:
+# build-release.yml keeps signing and publishing exactly as it does today. This one builds the
+# eSpeak library and the data archive, assembles a debug APK that can be installed by hand, and
+# prints the static proof (which libraries are in the APK and what they import/export).
+#
+# When this merges to main, build-release.yml needs the same "Build eSpeak" and
+# "Build eSpeak data" steps, or the release APK ships without libespeak-ng.so and the voice
+# reports itself unavailable.
+
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [voca-on-device]
+    paths:
+      - "app/**"
+      - ".github/workflows/voca-voice.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle (caching)
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Install pinned NDK
+        run: "${ANDROID_HOME:-/usr/local/lib/android/sdk}/cmdline-tools/latest/bin/sdkmanager --install 'ndk;27.2.12479018'"
+
+      - name: Install Vulkan shader compiler
+        run: sudo apt-get update && sudo apt-get install -y glslc
+
+      - name: Fetch the arz espeak-ng fork
+        run: |
+          set -e
+          curl -sSL -o /tmp/arz.tar.gz https://huggingface.co/oddadmix/tiny-voca-neural-egyptian-code-switching/resolve/main/espeak-ng-arz.tar.gz
+          echo "d6d1c6444acd0263b2aebcebf87fe516e3a8708fed012af8607ecb8044e9030f  /tmp/arz.tar.gz" | sha256sum -c -
+          mkdir -p /tmp/arz && tar xzf /tmp/arz.tar.gz -C /tmp/arz
+
+      - name: Build libespeak-ng for arm64 (packaged into the APK)
+        run: |
+          set -e
+          NDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}/ndk/27.2.12479018"
+          cd /tmp/arz
+          cmake -B build-android -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_TOOLCHAIN_FILE="$NDK/build/cmake/android.toolchain.cmake" \
+            -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-29 \
+            -DUSE_LIBPCAUDIO=OFF -DUSE_LIBSONIC=OFF -DUSE_MBROLA=OFF -DUSE_ASYNC=OFF \
+            -DBUILD_SHARED_LIBS=ON > /tmp/arz-android.log 2>&1
+          cmake --build build-android -j4 >> /tmp/arz-android.log 2>&1
+          mkdir -p "$GITHUB_WORKSPACE/app/src/main/jniLibs/arm64-v8a"
+          cp build-android/src/libespeak-ng/libespeak-ng.so "$GITHUB_WORKSPACE/app/src/main/jniLibs/arm64-v8a/"
+          ls -l "$GITHUB_WORKSPACE/app/src/main/jniLibs/arm64-v8a/"
+
+      - name: Build the eSpeak data archive
+        run: |
+          set -e
+          cd /tmp/arz
+          cmake -B build-host -DCMAKE_BUILD_TYPE=Release -DUSE_LIBPCAUDIO=OFF -DUSE_LIBSONIC=OFF -DUSE_MBROLA=OFF > /tmp/arz-host.log 2>&1
+          cmake --build build-host -j4 >> /tmp/arz-host.log 2>&1
+          rm -rf /tmp/arzdata && mkdir -p /tmp/arzdata/lang/sem
+          cp build-host/espeak-ng-data/arz_dict build-host/espeak-ng-data/phondata \
+             build-host/espeak-ng-data/phonindex build-host/espeak-ng-data/phontab \
+             build-host/espeak-ng-data/intonations /tmp/arzdata/
+          cp build-host/espeak-ng-data/lang/sem/arz /tmp/arzdata/lang/sem/
+          cd /tmp/arzdata && zip -q -r /tmp/espeak-arz-data.zip .
+          ls -l /tmp/espeak-arz-data.zip
+          echo "archive sha256: $(sha256sum /tmp/espeak-arz-data.zip | cut -d' ' -f1)"
+
+      - name: Assemble the debug APK
+        run: ./gradlew :app:assembleDebug --no-daemon --stacktrace
+
+      - name: Static proof
+        run: |
+          set -o pipefail
+          APK=$(ls app/build/outputs/apk/debug/*.apk | head -1)
+          rm -rf /tmp/apkx && mkdir -p /tmp/apkx && cd /tmp/apkx
+          unzip -o -q "$GITHUB_WORKSPACE/$APK" 'lib/*' 'classes*.dex' 'assets/*'
+          {
+            echo "## static proof"
+            echo '```'
+            echo "apk: $APK"
+            echo "sha256: $(sha256sum "$GITHUB_WORKSPACE/$APK" | cut -d' ' -f1)"
+            echo "bytes: $(stat -c%s "$GITHUB_WORKSPACE/$APK")"
+            echo "-- libraries per ABI"
+            for abi in $(ls lib); do echo "$abi: $(ls lib/$abi | tr '\n' ' ')"; done
+            echo "-- libonnxruntime.so count: $(find lib -name 'libonnxruntime.so' | wc -l)"
+            echo "-- libespeak-ng.so count: $(find lib -name 'libespeak-ng.so' | wc -l)"
+            echo "-- version definitions and needs per .so"
+            for f in $(find lib -name '*.so' | sort); do
+              defs=$(readelf -V "$f" 2>/dev/null | sed -n '/Version definition section/,/Version needs section/p' | grep -oE 'Name: VERS_[0-9.]+' | sed 's/Name: //' | sort -u | tr '\n' ',')
+              needs=$(readelf -V "$f" 2>/dev/null | sed -n '/Version needs section/,$p' | grep -oE 'Name: VERS_[0-9.]+' | sed 's/Name: //' | sort -u | tr '\n' ',')
+              echo "$f defines=[$defs] needs=[$needs]"
+            done
+            echo "-- page alignment of the arm64 libs"
+            for f in lib/arm64-v8a/*.so; do echo "$f $(readelf -lW "$f" | grep -m1 LOAD | awk '{print $NF}')"; done
+            echo "-- engine present in the dex"
+            echo "VocaTts refs: $(strings classes*.dex | grep -c 'data/audio/voca/VocaTts')"
+            echo "VocaEspeak refs: $(strings classes*.dex | grep -c 'data/audio/voca/VocaEspeak')"
+            echo "harness_espeak refs: $(strings classes*.dex | grep -c 'harness_espeak')"
+            echo "onnxruntime java refs: $(strings classes*.dex | grep -c 'ai/onnxruntime')"
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the debug APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: SoulMind-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          retention-days: 14
+
+      - name: Upload the eSpeak data archive
+        uses: actions/upload-artifact@v7
+        with:
+          name: espeak-arz-data
+          path: /tmp/espeak-arz-data.zip
+          retention-days: 14
