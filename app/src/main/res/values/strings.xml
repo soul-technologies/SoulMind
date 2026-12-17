@@ -1382,13 +1382,4 @@
     <string name="stream_writes_detected">Models detected so far: %1$d</string>
     <string name="context_window_over_model">This conversation is bigger than this model can hold. Shorten it, or pick a model with more memory.</string>
     <string name="context_window_over_model_code">The Code prompt is bigger than this model can hold. Use Chat instead, or pick a model with more memory.</string>
-    <string name="settings_voca_title">On-device voice</string>
-    <string name="settings_voca_desc">Speaks on the phone with no network and no key. Two files are downloaded once, then verified before use.</string>
-    <string name="settings_voca_model">tiny-voca model</string>
-    <string name="settings_voca_data">eSpeak data (Egyptian Arabic)</string>
-    <string name="settings_voca_present">Ready</string>
-    <string name="settings_voca_missing">Not downloaded</string>
-    <string name="settings_voca_download">Download voice files</string>
-    <string name="settings_voca_downloading">Downloading</string>
-    <string name="settings_voca_preparing">Checking files…</string>
 </resources>
