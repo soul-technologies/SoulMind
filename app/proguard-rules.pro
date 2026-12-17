@@ -42,3 +42,12 @@
 # detects their availability before using the optional implementations.
 -dontwarn com.github.luben.zstd.**
 -dontwarn org.brotli.dec.**
+
+# The on-device voice reaches into these by name from C++ and from the JNI symbol table, so R8 must
+# not rename or strip them. VocaEspeak's methods are external; renaming the class breaks the lookup
+# silently at run time, which is exactly the kind of failure that only shows up on a device.
+-keep class com.androidharness.app.data.audio.voca.VocaEspeak { *; }
+-keepclasseswithmembernames class * { native <methods>; }
+# ONNX Runtime's own JNI and reflection surface.
+-keep class ai.onnxruntime.** { *; }
+-dontwarn ai.onnxruntime.**
