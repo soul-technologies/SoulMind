@@ -184,6 +184,17 @@ internal fun ChatEmptyState(
                         Spacer(Modifier.height(16.dp))
                         agentSetup()
                     }
+                    Spacer(Modifier.height(12.dp))
+                    Text(
+                        "AHMED ADEL",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        "Soul Technologies",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
+                    )
                 }
             }
         }
