@@ -11,12 +11,9 @@ name: Release APK (branch, voice)
 # no signing change.
 
 on:
+  # Manual only while a version is being assembled: the release is triggered once, at the end, so
+  # an intermediate push can never overwrite the tag with a half-built version.
   workflow_dispatch: {}
-  push:
-    branches: [voca-on-device]
-    paths:
-      - "app/**"
-      - ".github/workflows/voca-release.yml"
 
 permissions:
   contents: write
