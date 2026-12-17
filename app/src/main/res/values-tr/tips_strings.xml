@@ -9,10 +9,10 @@
     <string name="tips_search_desc">"Görevler çalışırken özellik ipuçlarını gösterin veya gizleyin"</string>
     <string name="tip_btw">"Ajan çalışırken hızlı soru? /btw ve sorunuzu yazın. Şu ana kadar her şeyi görüyor ve asla sohbete katılmıyor."</string>
     <string name="tip_steer_auto">"Şimdi gönderdiğiniz mesajlar ajanın geçerli adımından sonra okunur, böylece onu durdurmadan rotayı değiştirebilirsiniz."</string>
-    <string name="tip_steer_after">"Artık göndereceğiniz mesajlar görev bitene kadar bekleyecektir. Ajanı görevin ortasında yönlendirmek için AH Auto\'ye geçin."</string>
+    <string name="tip_steer_after">"Artık göndereceğiniz mesajlar görev bitene kadar bekleyecektir. Ajanı görevin ortasında yönlendirmek için Auto\'ye geçin."</string>
     <string name="tip_permissions">"Her şeyin onaylanmasından tam erişime kadar ajanın harekete geçmeden önce ne sıklıkla soracağını seçin."</string>
     <string name="tip_chat_agents">"Sohbet aracılarını kendi talimatları, modeli, tonu ve bilgi dosyalarıyla kaydedin ve ardından besteciden birini seçin."</string>
-    <string name="tip_rumble">"Araç çağrılarını ve düşünmeyi yumuşak bir dokunuş olarak hissetmek için AH Rumble\'ı açın."</string>
+    <string name="tip_rumble">"Araç çağrılarını ve düşünmeyi yumuşak bir dokunuş olarak hissetmek için Rumble\'ı açın."</string>
     <string name="tip_background">"Uygulamadan çıktığınızda görevlerin çalışmaya devam etmesine izin verin."</string>
     <string name="tip_plan">"Ajanın herhangi bir dosyayı değiştirmeden önce keşfetmesini ve plan yapmasını sağlamak için /plan yazın."</string>
     <string name="tip_cost">"Bu sohbetin ne kadar harcadığını ve bilgi istemi önbelleğinin ne kadar tasarruf ettiğini görmek için /cost yazın."</string>

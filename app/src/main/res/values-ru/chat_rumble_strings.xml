@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="settings_page_rumble_title">AH Rumble</string>
+    <string name="settings_page_rumble_title">Rumble</string>
     <string name="settings_page_rumble_desc">Тактильные импульсы, когда чат думает, вызывает инструменты и завершает ответ</string>
-    <string name="rumble_title">AH Rumble</string>
+    <string name="rumble_title">Rumble</string>
     <string name="rumble_desc">Чувствуйте импульс, когда разговор переходит к новому шагу: размышлению, вызову инструмента, написанию ответа или завершению.</string>
     <string name="rumble_where_title">Где вибрирует</string>
     <string name="rumble_in_chat">Чат</string>
@@ -32,7 +32,7 @@
     <string name="rumble_flow_title">Вибрация во время ответа</string>
     <string name="rumble_flow_desc">Плавная, успокаивающая вибрация, пока приходит ответ в Чате. У насыщенных визуальных элементов своя, более медленная вибрация. Только в Чате.</string>
     <string name="rumble_flow_status_system">Используется расширенная тактильная отдача телефона.</string>
-    <string name="rumble_flow_status_custom">В этом телефоне нет расширенной тактильной отдачи, поэтому используются собственные импульсы AH Rumble.</string>
+    <string name="rumble_flow_status_custom">В этом телефоне нет расширенной тактильной отдачи, поэтому используются собственные импульсы Rumble.</string>
     <string name="rumble_flow_try">Почувствовать поток</string>
     <string name="rumble_cue_think">Размышление</string>
     <string name="rumble_cue_think_desc">Модель снова начинает думать.</string>
@@ -64,5 +64,5 @@
     <string name="rumble_spacing_hint">Импульсы, которые ближе друг к другу, пропускаются, чтобы серии вызовов инструментов не раздражали.</string>
     <string name="rumble_battery_saver">Пауза в режиме экономии заряда</string>
     <string name="rumble_battery_saver_desc">Пропускать импульсы, пока включена экономия заряда.</string>
-    <string name="rumble_reset">Сбросить AH Rumble</string>
+    <string name="rumble_reset">Сбросить Rumble</string>
 </resources>

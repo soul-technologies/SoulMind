@@ -9,10 +9,10 @@
     <string name="tips_search_desc">"Hiển thị hoặc ẩn các mẹo tính năng trong khi chạy tác vụ"</string>
     <string name="tip_btw">"Câu hỏi nhanh trong khi trợ lý hoạt động? Nhập /btw và câu hỏi của bạn. Nó nhìn thấy mọi thứ cho đến nay và không bao giờ tham gia chat."</string>
     <string name="tip_steer_auto">"Tin nhắn bạn gửi bây giờ sẽ được đọc sau bước hiện tại của trợ lý, vì vậy bạn có thể thay đổi hướng đi mà không cần dừng lại."</string>
-    <string name="tip_steer_after">"Tin nhắn bạn gửi bây giờ hãy đợi cho đến khi tác vụ kết thúc. Chuyển sang AH Auto để điều khiển trợ lý giữa nhiệm vụ."</string>
+    <string name="tip_steer_after">"Tin nhắn bạn gửi bây giờ hãy đợi cho đến khi tác vụ kết thúc. Chuyển sang Auto để điều khiển trợ lý giữa nhiệm vụ."</string>
     <string name="tip_permissions">"Chọn tần suất trợ lý hỏi trước khi hành động, từ xác nhận mọi thứ đến quyền truy cập đầy đủ."</string>
     <string name="tip_chat_agents">"Lưu chat trợ lý với các tệp hướng dẫn, mẫu, giai điệu và kiến thức của riêng chúng, sau đó chọn một tệp từ nhà soạn nhạc."</string>
-    <string name="tip_rumble">"Hãy bật AH Rumble để cảm nhận các lệnh gọi công cụ và suy nghĩ như những xúc giác nhẹ nhàng."</string>
+    <string name="tip_rumble">"Hãy bật Rumble để cảm nhận các lệnh gọi công cụ và suy nghĩ như những xúc giác nhẹ nhàng."</string>
     <string name="tip_background">"Hãy để các tác vụ tiếp tục chạy khi bạn rời khỏi ứng dụng."</string>
     <string name="tip_plan">"Nhập /kế hoạch để khám phá trợ lý và kế hoạch trước mà không thay đổi bất kỳ tệp nào."</string>
     <string name="tip_cost">"Nhập /cost để xem chat này đã chi bao nhiêu và bộ đệm nhắc nhở đã lưu được bao nhiêu."</string>

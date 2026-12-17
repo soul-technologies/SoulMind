@@ -9,10 +9,10 @@
     <string name="tips_search_desc">Funktionstipps während Aufgaben ein- oder ausblenden</string>
     <string name="tip_btw">Kurze Frage, während der Agent arbeitet? Tippe /btw und deine Frage. Sie kennt alles bisher und landet nie im Chat.</string>
     <string name="tip_steer_auto">Nachrichten, die du jetzt sendest, liest der Agent nach seinem aktuellen Schritt. So änderst du die Richtung, ohne ihn zu stoppen.</string>
-    <string name="tip_steer_after">Nachrichten, die du jetzt sendest, warten, bis die Aufgabe fertig ist. Wechsle zu AH Auto, um den Agenten mitten in der Aufgabe zu lenken.</string>
+    <string name="tip_steer_after">Nachrichten, die du jetzt sendest, warten, bis die Aufgabe fertig ist. Wechsle zu Auto, um den Agenten mitten in der Aufgabe zu lenken.</string>
     <string name="tip_permissions">Lege fest, wie oft der Agent vor einer Aktion fragt, von alles bestätigen bis Vollzugriff.</string>
     <string name="tip_chat_agents">Speichere Chat-Agenten mit eigenen Anweisungen, Modell, Ton und Wissensdateien und wähle sie im Eingabefeld aus.</string>
-    <string name="tip_rumble">Schalte AH Rumble ein, um Tool-Aufrufe und Denken als sanfte Vibration zu spüren.</string>
+    <string name="tip_rumble">Schalte Rumble ein, um Tool-Aufrufe und Denken als sanfte Vibration zu spüren.</string>
     <string name="tip_background">Lass Aufgaben weiterlaufen, wenn du die App verlässt.</string>
     <string name="tip_plan">Tippe /plan, damit der Agent erst erkundet und plant, ohne Dateien zu ändern.</string>
     <string name="tip_cost">Tippe /cost, um zu sehen, was dieser Chat gekostet hat und wie viel der Prompt-Cache gespart hat.</string>

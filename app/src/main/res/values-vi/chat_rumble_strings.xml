@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="settings_page_rumble_title">"AH Rumble"</string>
+    <string name="settings_page_rumble_title">"Rumble"</string>
     <string name="settings_page_rumble_desc">"Xung xúc giác khi cuộc trò chuyện suy nghĩ, gọi công cụ và kết thúc"</string>
-    <string name="rumble_title">"AH Rumble"</string>
+    <string name="rumble_title">"Rumble"</string>
     <string name="rumble_desc">"Cảm nhận nhịp đập khi cuộc trò chuyện chuyển sang một bước mới, chẳng hạn như suy nghĩ, gọi công cụ, viết câu trả lời hoặc kết thúc."</string>
     <string name="rumble_where_title">"Nơi áp dụng rung"</string>
     <string name="rumble_in_chat">"Chat"</string>
@@ -32,7 +32,7 @@
     <string name="rumble_flow_title">"Rumble trong khi nó viết"</string>
     <string name="rumble_flow_desc">"Một tiếng ầm ầm êm dịu, mượt mà cho đến khi có phản hồi Chat. Hình ảnh phong phú có được tiếng ầm ầm chậm hơn của riêng chúng. Chỉ Chat."</string>
     <string name="rumble_flow_status_system">"Sử dụng xúc giác nâng cao trên điện thoại của bạn."</string>
-    <string name="rumble_flow_status_custom">"Điện thoại này không có xúc giác nâng cao nên thay vào đó, các xung riêng của AH Rumble được sử dụng."</string>
+    <string name="rumble_flow_status_custom">"Điện thoại này không có xúc giác nâng cao nên thay vào đó, các xung riêng của Rumble được sử dụng."</string>
     <string name="rumble_flow_try">"Cảm nhận dòng chảy"</string>
     <string name="rumble_cue_think">"Suy nghĩ"</string>
     <string name="rumble_cue_think_desc">"Mô hình quay lại suy nghĩ."</string>
@@ -64,5 +64,5 @@
     <string name="rumble_spacing_hint">"Các xung gần nhau hơn mức này sẽ bị bỏ qua, do đó, các lệnh gọi công cụ sẽ diễn ra bình thường."</string>
     <string name="rumble_battery_saver">"Tạm dừng trong trình tiết kiệm pin"</string>
     <string name="rumble_battery_saver_desc">"Bỏ qua các xung khi trình tiết kiệm pin đang bật."</string>
-    <string name="rumble_reset">"Đặt lại AH Rumble"</string>
+    <string name="rumble_reset">"Đặt lại Rumble"</string>
 </resources>

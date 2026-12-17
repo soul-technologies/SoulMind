@@ -9,10 +9,10 @@
     <string name="tips_search_desc">"작업이 실행되는 동안 기능 팁 표시 또는 숨기기"</string>
     <string name="tip_btw">"상담원이 근무하는 동안 간단한 질문을 하시겠습니까? /btw와 질문을 입력하세요. 지금까지의 모든 내용을 볼 수 있으며 채팅에는 참여하지 않습니다."</string>
     <string name="tip_steer_auto">"지금 보내는 메시지는 상담원의 현재 단계 이후에 읽히므로 중단하지 않고 과정을 변경할 수 있습니다."</string>
-    <string name="tip_steer_after">"이제 보내는 메시지는 작업이 완료될 때까지 기다립니다. 작업 중간에 상담원을 조종하려면 AH Auto로 전환하세요."</string>
+    <string name="tip_steer_after">"이제 보내는 메시지는 작업이 완료될 때까지 기다립니다. 작업 중간에 상담원을 조종하려면 Auto로 전환하세요."</string>
     <string name="tip_permissions">"모든 것을 확인하는 것부터 전체 액세스까지 에이전트가 조치를 취하기 전에 요청하는 빈도를 선택하세요."</string>
     <string name="tip_chat_agents">"고유한 지침, 모델, 어조 및 지식 파일과 함께 채팅 에이전트를 저장한 다음 작성기에서 하나를 선택하세요."</string>
-    <string name="tip_rumble">"AH Rumble를 켜서 도구 호출과 생각을 부드러운 햅틱으로 느껴보세요."</string>
+    <string name="tip_rumble">"Rumble를 켜서 도구 호출과 생각을 부드러운 햅틱으로 느껴보세요."</string>
     <string name="tip_background">"앱을 종료해도 작업이 계속 실행되도록 합니다."</string>
     <string name="tip_plan">"파일을 변경하지 않고 에이전트가 먼저 탐색하고 계획하도록 하려면 /plan를 입력합니다."</string>
     <string name="tip_cost">"/cost를 입력하여 이 채팅에 지출한 금액과 프롬프트 캐시가 얼마나 절약했는지 확인하세요."</string>

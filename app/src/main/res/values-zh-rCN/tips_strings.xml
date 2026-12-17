@@ -9,10 +9,10 @@
     <string name="tips_search_desc">在任务运行时显示或隐藏功能提示</string>
     <string name="tip_btw">智能体工作时想快速问个问题？输入 /btw 加上你的问题。它了解目前的一切，而且不会进入聊天记录。</string>
     <string name="tip_steer_auto">你现在发送的消息会在智能体完成当前步骤后被读取，无需停止它就能调整方向。</string>
-    <string name="tip_steer_after">你现在发送的消息会等到任务结束。切换到 AH Auto 即可在任务进行中引导智能体。</string>
+    <string name="tip_steer_after">你现在发送的消息会等到任务结束。切换到 Auto 即可在任务进行中引导智能体。</string>
     <string name="tip_permissions">选择智能体在行动前询问的频率，从全部确认到完全访问。</string>
     <string name="tip_chat_agents">保存拥有独立指令、模型、语气和知识文件的聊天智能体，并在输入框中选择。</string>
-    <string name="tip_rumble">开启 AH Rumble，用轻柔的振动感受工具调用和思考过程。</string>
+    <string name="tip_rumble">开启 Rumble，用轻柔的振动感受工具调用和思考过程。</string>
     <string name="tip_background">离开应用后让任务继续运行。</string>
     <string name="tip_plan">输入 /plan，让智能体先探索并制定计划，不修改任何文件。</string>
     <string name="tip_cost">输入 /cost，查看这个聊天的花费以及提示缓存节省了多少。</string>

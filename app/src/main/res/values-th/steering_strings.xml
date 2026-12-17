@@ -2,7 +2,7 @@
 <resources>
     <string name="steering_group">"ในขณะที่เอเจนต์ทำงาน"</string>
     <string name="settings_anchor_steering">"ข้อความที่ส่งระหว่างงาน"</string>
-    <string name="steering_mode_auto">"AH Auto"</string>
+    <string name="steering_mode_auto">"Auto"</string>
     <string name="steering_mode_auto_desc">"เอเจนต์จะอ่านข้อความของคุณหลังจากขั้นตอนปัจจุบันและดำเนินการต่อ เครื่องมือที่ทำงานอยู่จะไม่ถูกขัดจังหวะ หากงานสิ้นสุดลงแล้ว ข้อความจะเริ่มต้นในเทิร์นถัดไป"</string>
     <string name="steering_mode_after_task">"หลังภารกิจ"</string>
     <string name="steering_mode_after_task_desc">"ข้อความของคุณจะรอจนกว่างานทั้งหมดจะเสร็จสิ้น จากนั้นจึงเริ่มเทิร์นใหม่"</string>

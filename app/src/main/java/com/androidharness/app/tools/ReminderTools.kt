@@ -131,7 +131,7 @@ class ReminderCancelTool(private val backend: () -> ReminderBackend) : Tool {
 /** Shared by the alarm and timer tools: the Clock app must exist and AndroidHarness must be on screen. */
 private fun clockProblem(clock: ClockBackend): String? = when {
     !clock.clockAvailable() -> "This phone has no Clock app that accepts alarms or timers. Offer a reminder with reminder_set instead."
-    !clock.inForeground() -> "AndroidHarness is not on screen, and Android only lets it open the Clock app while it is. " +
+    !clock.inForeground() -> "SoulMind is not on screen, and Android only lets it open the Clock app while it is. " +
         "Ask the user to open the chat and try again, or offer a reminder with reminder_set."
     else -> null
 }

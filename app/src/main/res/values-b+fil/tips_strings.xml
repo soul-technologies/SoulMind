@@ -9,10 +9,10 @@
     <string name="tips_search_desc">"Ipakita o itago ang mga tip sa feature habang tumatakbo ang mga gawain"</string>
     <string name="tip_btw">"Mabilis na tanong habang gumagana ang ahente? I-type ang /btw at ang iyong tanong. Nakikita nito ang lahat sa ngayon at hindi na sumasali sa chat."</string>
     <string name="tip_steer_auto">"Ang mga mensaheng ipinadala mo ngayon ay binabasa pagkatapos ng kasalukuyang hakbang ng ahente, upang maaari mong baguhin ang kurso nang hindi ito titigil."</string>
-    <string name="tip_steer_after">"Ang mga mensaheng ipapadala mo ngayon ay maghintay hanggang matapos ang gawain. Lumipat sa AH Auto upang patnubayan ang ahente sa kalagitnaan ng gawain."</string>
+    <string name="tip_steer_after">"Ang mga mensaheng ipapadala mo ngayon ay maghintay hanggang matapos ang gawain. Lumipat sa Auto upang patnubayan ang ahente sa kalagitnaan ng gawain."</string>
     <string name="tip_permissions">"Piliin kung gaano kadalas magtanong ang ahente bago kumilos, mula sa pagkumpirma ng lahat hanggang sa ganap na pag-access."</string>
     <string name="tip_chat_agents">"I-save ang mga ahente ng chat gamit ang kanilang sariling mga tagubilin, modelo, tono at mga file ng kaalaman, pagkatapos ay pumili ng isa mula sa kompositor."</string>
-    <string name="tip_rumble">"I-on ang AH Rumble para maramdaman ang mga tawag sa tool at pag-iisip bilang banayad na haptics."</string>
+    <string name="tip_rumble">"I-on ang Rumble para maramdaman ang mga tawag sa tool at pag-iisip bilang banayad na haptics."</string>
     <string name="tip_background">"Hayaang magpatuloy ang mga gawain kapag umalis ka sa app."</string>
     <string name="tip_plan">"I-type ang /plan para mag-explore at magplano muna ang ahente, nang hindi binabago ang anumang mga file."</string>
     <string name="tip_cost">"I-type ang /cost upang makita kung ano ang nagastos ng chat na ito at kung magkano ang nai-save ng prompt cache."</string>

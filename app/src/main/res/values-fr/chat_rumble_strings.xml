@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="settings_page_rumble_title">"AH Rumble"</string>
+    <string name="settings_page_rumble_title">"Rumble"</string>
     <string name="settings_page_rumble_desc">"Impulsions haptiques pendant que les chats réfléchissent, appellent des outils et terminent"</string>
-    <string name="rumble_title">"AH Rumble"</string>
+    <string name="rumble_title">"Rumble"</string>
     <string name="rumble_desc">"Ressentez votre pouls lorsqu\'une conversation passe à une nouvelle étape, comme réfléchir, appeler un outil, rédiger la réponse ou terminer."</string>
     <string name="rumble_where_title">"Où ça gronde"</string>
     <string name="rumble_in_chat">"Chat"</string>
@@ -32,7 +32,7 @@
     <string name="rumble_flow_title">"Rumble pendant qu\'il écrit"</string>
     <string name="rumble_flow_desc">"Un grondement doux et apaisant tant qu\'une réponse Chat arrive. Les visuels riches ont leur propre grondement plus lent. Chat uniquement."</string>
     <string name="rumble_flow_status_system">"Utiliser l\'haptique avancée de votre téléphone."</string>
-    <string name="rumble_flow_status_custom">"Ce téléphone n\'a pas d\'haptique avancée, c\'est pourquoi les propres impulsions du AH Rumble sont utilisées à la place."</string>
+    <string name="rumble_flow_status_custom">"Ce téléphone n\'a pas d\'haptique avancée, c\'est pourquoi les propres impulsions du Rumble sont utilisées à la place."</string>
     <string name="rumble_flow_try">"Ressentez le flux"</string>
     <string name="rumble_cue_think">"Penser"</string>
     <string name="rumble_cue_think_desc">"Le modèle revient à la réflexion."</string>
@@ -64,5 +64,5 @@
     <string name="rumble_spacing_hint">"Les impulsions plus proches sont ignorées, de sorte que les rafales d\'appels d\'outils restent calmes."</string>
     <string name="rumble_battery_saver">"Pause dans l\'économiseur de batterie"</string>
     <string name="rumble_battery_saver_desc">"Sautez les impulsions lorsque l\'économiseur de batterie est activé."</string>
-    <string name="rumble_reset">"Réinitialiser AH Rumble"</string>
+    <string name="rumble_reset">"Réinitialiser Rumble"</string>
 </resources>

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="settings_page_rumble_title">"AH Rumble"</string>
+    <string name="settings_page_rumble_title">"Rumble"</string>
     <string name="settings_page_rumble_desc">"அரட்டைகள் யோசித்து, கருவிகளை அழைக்கவும் மற்றும் முடிக்கவும் ஹாப்டிக் பருப்புகள்"</string>
-    <string name="rumble_title">"AH Rumble"</string>
+    <string name="rumble_title">"Rumble"</string>
     <string name="rumble_desc">"சிந்தனை, ஒரு கருவி அழைப்பு, பதில் எழுதுதல் அல்லது முடித்தல் போன்ற ஒரு புதிய படிக்கு உரையாடல் நகரும் போது ஒரு துடிப்பை உணருங்கள்."</string>
     <string name="rumble_where_title">"அது எங்கே முழங்குகிறது"</string>
     <string name="rumble_in_chat">"Chat"</string>
@@ -32,7 +32,7 @@
     <string name="rumble_flow_title">"எழுதும் போது ரம்பிள்"</string>
     <string name="rumble_flow_desc">"Chat பதில் வரும் வரை ஒரு மென்மையான, அமைதியான ரம்பிள். பணக்கார காட்சிகள் அவற்றின் மெதுவான ரம்பையைப் பெறுகின்றன. Chat மட்டும்."</string>
     <string name="rumble_flow_status_system">"உங்கள் மொபைலின் மேம்பட்ட ஹாப்டிக்ஸைப் பயன்படுத்துதல்."</string>
-    <string name="rumble_flow_status_custom">"இந்த மொபைலில் மேம்பட்ட ஹாப்டிக்ஸ் இல்லை, எனவே AH Rumble இன் சொந்த பருப்பு வகைகள் பயன்படுத்தப்படுகின்றன."</string>
+    <string name="rumble_flow_status_custom">"இந்த மொபைலில் மேம்பட்ட ஹாப்டிக்ஸ் இல்லை, எனவே Rumble இன் சொந்த பருப்பு வகைகள் பயன்படுத்தப்படுகின்றன."</string>
     <string name="rumble_flow_try">"ஓட்டத்தை உணருங்கள்"</string>
     <string name="rumble_cue_think">"யோசிக்கிறேன்"</string>
     <string name="rumble_cue_think_desc">"மாதிாி மீண்டும் யோசிக்கிறான்."</string>
@@ -64,5 +64,5 @@
     <string name="rumble_spacing_hint">"இதை விட நெருக்கமாக உள்ள பருப்பு வகைகள் தவிர்க்கப்படுகின்றன, எனவே கருவி அழைப்புகளின் வெடிப்புகள் அமைதியாக இருக்கும்."</string>
     <string name="rumble_battery_saver">"பேட்டரி சேமிப்பில் இடைநிறுத்தம்"</string>
     <string name="rumble_battery_saver_desc">"பேட்டரி சேமிப்பான் இயக்கத்தில் இருக்கும்போது பருப்புகளைத் தவிர்க்கவும்."</string>
-    <string name="rumble_reset">"AH Rumble ஐ மீட்டமைக்கவும்"</string>
+    <string name="rumble_reset">"Rumble ஐ மீட்டமைக்கவும்"</string>
 </resources>

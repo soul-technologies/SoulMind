@@ -9,10 +9,10 @@
     <string name="tips_search_desc">Show or hide feature tips while tasks run</string>
     <string name="tip_btw">Quick question while the agent works? Type /btw and your question. It sees everything so far and never joins the chat.</string>
     <string name="tip_steer_auto">Messages you send now are read after the agent\'s current step, so you can change course without stopping it.</string>
-    <string name="tip_steer_after">Messages you send now wait until the task finishes. Switch to AH Auto to steer the agent mid-task.</string>
+    <string name="tip_steer_after">Messages you send now wait until the task finishes. Switch to Auto to steer the agent mid-task.</string>
     <string name="tip_permissions">Choose how often the agent asks before acting, from confirming everything to full access.</string>
     <string name="tip_chat_agents">Save chat agents with their own instructions, model, tone and knowledge files, then pick one from the composer.</string>
-    <string name="tip_rumble">Turn on AH Rumble to feel tool calls and thinking as gentle haptics.</string>
+    <string name="tip_rumble">Turn on Rumble to feel tool calls and thinking as gentle haptics.</string>
     <string name="tip_background">Let tasks keep running when you leave the app.</string>
     <string name="tip_plan">Type /plan to have the agent explore and plan first, without changing any files.</string>
     <string name="tip_cost">Type /cost to see what this chat has spent and how much the prompt cache saved.</string>

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="settings_page_rumble_title">"AH Rumble"</string>
+    <string name="settings_page_rumble_title">"Rumble"</string>
     <string name="settings_page_rumble_desc">"채팅이 생각하고, 도구를 호출하고 완료할 때 햅틱 펄스"</string>
-    <string name="rumble_title">"AH Rumble"</string>
+    <string name="rumble_title">"Rumble"</string>
     <string name="rumble_desc">"대화가 생각, 도구 호출, 답변 작성 또는 마무리와 같은 새로운 단계로 이동할 때 맥박을 느껴보세요."</string>
     <string name="rumble_where_title">"우르릉거리는 곳"</string>
     <string name="rumble_in_chat">"Chat"</string>
@@ -32,7 +32,7 @@
     <string name="rumble_flow_title">"쓰는 동안 럼블"</string>
     <string name="rumble_flow_desc">"Chat 응답이 들어오는 동안 부드럽고 마음을 진정시키는 웅웅거림. 풍부한 영상은 그 자체로 느린 웅웅거림을 얻습니다. Chat 전용."</string>
     <string name="rumble_flow_status_system">"휴대전화의 고급 햅틱을 사용합니다."</string>
-    <string name="rumble_flow_status_custom">"이 전화기에는 고급 촉각 기능이 없으므로 대신 AH Rumble의 자체 펄스가 사용됩니다."</string>
+    <string name="rumble_flow_status_custom">"이 전화기에는 고급 촉각 기능이 없으므로 대신 Rumble의 자체 펄스가 사용됩니다."</string>
     <string name="rumble_flow_try">"흐름을 느껴보세요"</string>
     <string name="rumble_cue_think">"생각"</string>
     <string name="rumble_cue_think_desc">"모델은 생각으로 돌아갑니다."</string>
@@ -64,5 +64,5 @@
     <string name="rumble_spacing_hint">"이보다 더 가까운 펄스는 건너뛰므로 도구 호출의 급증이 조용하게 유지됩니다."</string>
     <string name="rumble_battery_saver">"배터리 절약 모드에서 일시중지"</string>
     <string name="rumble_battery_saver_desc">"배터리 절약 모드가 켜져 있는 동안 펄스를 건너뜁니다."</string>
-    <string name="rumble_reset">"AH Rumble 재설정"</string>
+    <string name="rumble_reset">"Rumble 재설정"</string>
 </resources>

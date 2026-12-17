@@ -2939,6 +2939,12 @@ private fun AboutSection(container: AppContainer) {
     SettingsPanel(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
             Text(
+                uiContext.getString(R.string.settings_credit_androidharness),
+                style = MaterialTheme.typography.bodySmall,
+                color = scheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(6.dp))
+            Text(
                 uiContext.getString(R.string.ui_androidharness_is_built_on_open_source_work),
                 style = MaterialTheme.typography.bodySmall,
                 color = scheme.onSurfaceVariant,

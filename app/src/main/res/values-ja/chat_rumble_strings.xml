@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="settings_page_rumble_title">AH Rumble</string>
+    <string name="settings_page_rumble_title">Rumble</string>
     <string name="settings_page_rumble_desc">チャットの思考、ツール呼び出し、完了を触覚でお知らせ</string>
-    <string name="rumble_title">AH Rumble</string>
+    <string name="rumble_title">Rumble</string>
     <string name="rumble_desc">会話が思考、ツール呼び出し、返信の作成、完了などの次のステップに進むたびに振動します。</string>
     <string name="rumble_where_title">振動する場所</string>
     <string name="rumble_in_chat">チャット</string>
@@ -32,7 +32,7 @@
     <string name="rumble_flow_title">書いている間の振動</string>
     <string name="rumble_flow_desc">チャットの返信が届いている間、なめらかで心地よい振動が続きます。リッチなビジュアルには、よりゆっくりした専用の振動があります。チャットのみ。</string>
     <string name="rumble_flow_status_system">お使いのスマートフォンの高度なハプティクスを使用しています。</string>
-    <string name="rumble_flow_status_custom">この端末には高度なハプティクスがないため、AH Rumble独自のパルスを使用します。</string>
+    <string name="rumble_flow_status_custom">この端末には高度なハプティクスがないため、Rumble独自のパルスを使用します。</string>
     <string name="rumble_flow_try">流れを感じる</string>
     <string name="rumble_cue_think">思考</string>
     <string name="rumble_cue_think_desc">モデルが再び考え始めたとき。</string>
@@ -64,5 +64,5 @@
     <string name="rumble_spacing_hint">これより近い振動はスキップされ、ツール呼び出しが続いても落ち着いた感触になります。</string>
     <string name="rumble_battery_saver">バッテリーセーバー中は停止</string>
     <string name="rumble_battery_saver_desc">バッテリーセーバーがオンの間は振動しません。</string>
-    <string name="rumble_reset">AH Rumbleをリセット</string>
+    <string name="rumble_reset">Rumbleをリセット</string>
 </resources>

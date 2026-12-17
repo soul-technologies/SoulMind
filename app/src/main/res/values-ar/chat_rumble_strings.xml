@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="settings_page_rumble_title">AH Rumble</string>
+    <string name="settings_page_rumble_title">Rumble</string>
     <string name="settings_page_rumble_desc">نبضات اهتزاز أثناء تفكير المحادثات واستدعاء الأدوات وانتهائها</string>
-    <string name="rumble_title">AH Rumble</string>
+    <string name="rumble_title">Rumble</string>
     <string name="rumble_desc">اشعر بنبضة عندما تنتقل المحادثة إلى خطوة جديدة، مثل التفكير أو استدعاء أداة أو كتابة الرد أو الانتهاء.</string>
     <string name="rumble_where_title">أين يهتز الهاتف</string>
     <string name="rumble_in_chat">المحادثة</string>
@@ -32,7 +32,7 @@
     <string name="rumble_flow_title">اهتزاز أثناء الكتابة</string>
     <string name="rumble_flow_desc">اهتزاز ناعم ومريح ما دام رد الدردشة يصل. المحتوى المرئي الغني له اهتزاز أبطأ خاص به. في الدردشة فقط.</string>
     <string name="rumble_flow_status_system">يتم استخدام الاهتزاز المتقدم في هاتفك.</string>
-    <string name="rumble_flow_status_custom">هذا الهاتف لا يدعم الاهتزاز المتقدم، لذا تُستخدم نبضات AH Rumble الخاصة.</string>
+    <string name="rumble_flow_status_custom">هذا الهاتف لا يدعم الاهتزاز المتقدم، لذا تُستخدم نبضات Rumble الخاصة.</string>
     <string name="rumble_flow_try">جرّب الانسيابية</string>
     <string name="rumble_cue_think">التفكير</string>
     <string name="rumble_cue_think_desc">يعود النموذج إلى التفكير.</string>
@@ -64,5 +64,5 @@
     <string name="rumble_spacing_hint">تُتخطى النبضات الأقرب من هذا، فتبقى دفعات استدعاء الأدوات هادئة.</string>
     <string name="rumble_battery_saver">إيقاف مؤقت مع توفير البطارية</string>
     <string name="rumble_battery_saver_desc">تخطَّ النبضات أثناء تفعيل توفير البطارية.</string>
-    <string name="rumble_reset">إعادة ضبط AH Rumble</string>
+    <string name="rumble_reset">إعادة ضبط Rumble</string>
 </resources>

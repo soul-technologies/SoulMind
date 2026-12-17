@@ -9,10 +9,10 @@
     <string name="tips_search_desc">"Afficher ou masquer les astuces sur les fonctionnalités pendant l\'exécution des tâches"</string>
     <string name="tip_btw">"Petite question pendant que l\'agent travaille ? Tapez /btw et votre question. Il voit tout jusqu\'à présent et ne rejoint jamais le chat."</string>
     <string name="tip_steer_auto">"Les messages que vous envoyez maintenant sont lus après l\'étape en cours de l\'agent, vous pouvez donc changer de cap sans l\'arrêter."</string>
-    <string name="tip_steer_after">"Les messages que vous envoyez maintenant attendent la fin de la tâche. Passez à AH Auto pour guider l\'agent à mi-tâche."</string>
+    <string name="tip_steer_after">"Les messages que vous envoyez maintenant attendent la fin de la tâche. Passez à Auto pour guider l\'agent à mi-tâche."</string>
     <string name="tip_permissions">"Choisissez la fréquence à laquelle l\'agent demande avant d\'agir, de la confirmation de tout à l\'accès complet."</string>
     <string name="tip_chat_agents">"Enregistrez les agents de discussion avec leurs propres fichiers d\'instructions, de modèles, de tonalités et de connaissances, puis choisissez-en un parmi le compositeur."</string>
-    <string name="tip_rumble">"Activez AH Rumble pour ressentir les appels d\'outils et la réflexion comme une haptique douce."</string>
+    <string name="tip_rumble">"Activez Rumble pour ressentir les appels d\'outils et la réflexion comme une haptique douce."</string>
     <string name="tip_background">"Laissez les tâches continuer à s\'exécuter lorsque vous quittez l\'application."</string>
     <string name="tip_plan">"Tapez /plan pour que l\'agent explore et planifie en premier, sans modifier aucun fichier."</string>
     <string name="tip_cost">"Tapez /cost pour voir ce que cette discussion a dépensé et combien le cache d\'invite a économisé."</string>

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="settings_page_rumble_title">AH Rumble</string>
+    <string name="settings_page_rumble_title">Rumble</string>
     <string name="settings_page_rumble_desc">Haptische Impulse, wenn Chats denken, Werkzeuge aufrufen und fertig werden</string>
-    <string name="rumble_title">AH Rumble</string>
+    <string name="rumble_title">Rumble</string>
     <string name="rumble_desc">Spüre einen Impuls, wenn eine Unterhaltung zum nächsten Schritt wechselt, etwa Denken, Werkzeugaufruf, Antwort schreiben oder Abschluss.</string>
     <string name="rumble_where_title">Wo es vibriert</string>
     <string name="rumble_in_chat">Chat</string>
@@ -32,7 +32,7 @@
     <string name="rumble_flow_title">Rumble beim Schreiben</string>
     <string name="rumble_flow_desc">Ein sanftes, beruhigendes Rumble, solange eine Chat-Antwort eintrifft. Reichhaltige Visualisierungen bekommen ein eigenes, langsameres Rumble. Nur im Chat.</string>
     <string name="rumble_flow_status_system">Nutzt die erweiterte Haptik deines Telefons.</string>
-    <string name="rumble_flow_status_custom">Dieses Telefon hat keine erweiterte Haptik, daher werden die eigenen Impulse von AH Rumble verwendet.</string>
+    <string name="rumble_flow_status_custom">Dieses Telefon hat keine erweiterte Haptik, daher werden die eigenen Impulse von Rumble verwendet.</string>
     <string name="rumble_flow_try">Fluss spüren</string>
     <string name="rumble_cue_think">Denken</string>
     <string name="rumble_cue_think_desc">Das Modell denkt wieder nach.</string>
@@ -64,5 +64,5 @@
     <string name="rumble_spacing_hint">Impulse, die näher beieinander liegen, werden übersprungen, damit Serien von Werkzeugaufrufen ruhig bleiben.</string>
     <string name="rumble_battery_saver">Im Energiesparmodus pausieren</string>
     <string name="rumble_battery_saver_desc">Impulse überspringen, solange der Energiesparmodus aktiv ist.</string>
-    <string name="rumble_reset">AH Rumble zurücksetzen</string>
+    <string name="rumble_reset">Rumble zurücksetzen</string>
 </resources>

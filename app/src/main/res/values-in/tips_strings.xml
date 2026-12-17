@@ -9,10 +9,10 @@
     <string name="tips_search_desc">Tampilkan atau sembunyikan tips fitur saat tugas berjalan</string>
     <string name="tip_btw">Ada pertanyaan singkat saat agen bekerja? Ketik /btw dan pertanyaan Anda. Ia melihat semua yang sudah terjadi dan tidak pernah masuk ke chat.</string>
     <string name="tip_steer_auto">Pesan yang Anda kirim sekarang dibaca setelah langkah agen saat ini, jadi Anda bisa mengubah arah tanpa menghentikannya.</string>
-    <string name="tip_steer_after">Pesan yang Anda kirim sekarang menunggu sampai tugas selesai. Beralih ke AH Auto untuk mengarahkan agen di tengah tugas.</string>
+    <string name="tip_steer_after">Pesan yang Anda kirim sekarang menunggu sampai tugas selesai. Beralih ke Auto untuk mengarahkan agen di tengah tugas.</string>
     <string name="tip_permissions">Pilih seberapa sering agen bertanya sebelum bertindak, dari konfirmasi semua hingga akses penuh.</string>
     <string name="tip_chat_agents">Simpan agen chat dengan instruksi, model, gaya bahasa, dan file pengetahuan sendiri, lalu pilih dari kolom pesan.</string>
-    <string name="tip_rumble">Aktifkan AH Rumble untuk merasakan panggilan alat dan proses berpikir sebagai getaran lembut.</string>
+    <string name="tip_rumble">Aktifkan Rumble untuk merasakan panggilan alat dan proses berpikir sebagai getaran lembut.</string>
     <string name="tip_background">Biarkan tugas tetap berjalan saat Anda keluar dari aplikasi.</string>
     <string name="tip_plan">Ketik /plan agar agen menjelajah dan merencanakan dulu, tanpa mengubah file apa pun.</string>
     <string name="tip_cost">Ketik /cost untuk melihat biaya chat ini dan berapa banyak yang dihemat cache prompt.</string>

@@ -71,7 +71,7 @@ object AssistantCheck {
     /** Plain English on purpose: it is pasted into bug reports. */
     fun report(facts: AssistantFacts, appVersion: String): String = buildString {
         fun yesNo(value: Boolean) = if (value) "yes" else "no"
-        appendLine("AndroidHarness assistant check")
+        appendLine("SoulMind assistant check")
         appendLine("App version: $appVersion")
         appendLine("Phone: ${facts.manufacturer} ${facts.model} (brand ${facts.brand})")
         appendLine("Android: ${facts.release} (API ${facts.sdk})")

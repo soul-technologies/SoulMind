@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="settings_page_rumble_title">AH Rumble</string>
+    <string name="settings_page_rumble_title">Rumble</string>
     <string name="settings_page_rumble_desc">Pulsos hápticos mientras los chats piensan, usan herramientas y terminan</string>
-    <string name="rumble_title">AH Rumble</string>
+    <string name="rumble_title">Rumble</string>
     <string name="rumble_desc">Siente un pulso cuando una conversación pasa a un nuevo paso, como pensar, usar una herramienta, escribir la respuesta o terminar.</string>
     <string name="rumble_where_title">Dónde vibra</string>
     <string name="rumble_in_chat">Chat</string>
@@ -32,7 +32,7 @@
     <string name="rumble_flow_title">Vibración mientras escribe</string>
     <string name="rumble_flow_desc">Una vibración suave y relajante mientras llega una respuesta del chat. Los elementos visuales enriquecidos tienen una vibración propia, más lenta. Solo en Chat.</string>
     <string name="rumble_flow_status_system">Usando los hápticos avanzados del teléfono.</string>
-    <string name="rumble_flow_status_custom">Este teléfono no tiene hápticos avanzados, así que se usan los pulsos propios de AH Rumble.</string>
+    <string name="rumble_flow_status_custom">Este teléfono no tiene hápticos avanzados, así que se usan los pulsos propios de Rumble.</string>
     <string name="rumble_flow_try">Sentir el flujo</string>
     <string name="rumble_cue_think">Pensando</string>
     <string name="rumble_cue_think_desc">El modelo vuelve a pensar.</string>
@@ -64,5 +64,5 @@
     <string name="rumble_spacing_hint">Se omiten los pulsos más cercanos que esto, para que las ráfagas de herramientas sean tranquilas.</string>
     <string name="rumble_battery_saver">Pausar con ahorro de batería</string>
     <string name="rumble_battery_saver_desc">Omite los pulsos mientras el ahorro de batería está activo.</string>
-    <string name="rumble_reset">Restablecer AH Rumble</string>
+    <string name="rumble_reset">Restablecer Rumble</string>
 </resources>
