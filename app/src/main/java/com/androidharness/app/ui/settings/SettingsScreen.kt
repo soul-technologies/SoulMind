@@ -2811,9 +2811,9 @@ private fun UpdatesCard(container: AppContainer) {
 // About
 // ---------------------------------------------------------------------------
 
-private const val AUTHOR_URL = "https://github.com/Sanuu7"
-private const val REPO_URL = "https://github.com/Sanuu7/AndroidHarness"
-private const val LICENSE_URL = "https://github.com/Sanuu7/AndroidHarness/blob/main/LICENSE"
+private const val AUTHOR_URL = "https://github.com/soul-technologies"
+private const val REPO_URL = "https://github.com/soul-technologies/SoulMind"
+private const val LICENSE_URL = "https://github.com/soul-technologies/SoulMind/blob/main/LICENSE"
 
 /** Installed version, shared by the About page and the update card. */
 private fun appVersionLabel(context: Context): String = runCatching {
@@ -2885,8 +2885,8 @@ private fun AboutSection(container: AppContainer) {
     SettingsPanel(Modifier.fillMaxWidth()) {
         SettingsRow(
             leading = { GitHubMark() },
-            title = "Sanuu",
-            subtitle = "github.com/Sanuu7",
+            title = "soul-technologies",
+            subtitle = "github.com/soul-technologies",
             onClick = { open(AUTHOR_URL) },
             divider = true,
             trailing = { ExternalLinkIcon() },
@@ -2896,7 +2896,7 @@ private fun AboutSection(container: AppContainer) {
                 Icon(Icons.Rounded.Code, contentDescription = null, tint = scheme.onSurfaceVariant, modifier = Modifier.size(22.dp))
             },
             title = stringResource(R.string.settings_about_source),
-            subtitle = "github.com/Sanuu7/AndroidHarness",
+            subtitle = "github.com/soul-technologies/SoulMind",
             onClick = { open(REPO_URL) },
             trailing = { ExternalLinkIcon() },
         )

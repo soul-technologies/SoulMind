@@ -1,3 +1,15 @@
+# SoulMind
+
+SoulMind is our own app, built as a fork of [AndroidHarness](https://github.com/Sanuu7/AndroidHarness)
+(MIT, Copyright (c) 2026 Sanuu7) and rebranded for our use: our application id,
+our name, our icon, our update feed. The engine is upstream's and stays that way;
+see [NOTICE.md](NOTICE.md) for exactly what changed.
+
+Everything below this line is the upstream README, kept because it documents the
+engine we are standing on.
+
+---
+
 <div align="center">
 
 <img src=".github/assets/icon.svg" alt="AndroidHarness logo" width="128">

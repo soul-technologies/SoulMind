@@ -59,11 +59,11 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.androidharness.app"
+        applicationId = "com.soultechnologies.soulmind"
         minSdk = 26
         targetSdk = 36
-        versionCode = 41
-        versionName = "4.1"
+        versionCode = 1
+        versionName = "1.0"
         buildConfigField("String", "GITHUB_CLIENT_ID", "\"$githubClientId\"")
         buildConfigField("boolean", "PLAY_DISTRIBUTION", (distributionChannel == "play").toString())
         if (hasNdk) {

@@ -138,7 +138,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="androidharness" android:host="mcp" />
+                <data android:scheme="soulmind" android:host="mcp" />
             </intent-filter>
         </activity>
 

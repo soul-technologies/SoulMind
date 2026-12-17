@@ -456,8 +456,8 @@ class OpenAiCompatProvider(
             HarnessProvider.withSession(requestBuilder, options.cacheKey)
         }
         if ("openrouter.ai" in host) {
-            requestBuilder.header("HTTP-Referer", "https://github.com/Sanuu7/AndroidHarness")
-            requestBuilder.header("X-Title", "Android Harness")
+            requestBuilder.header("HTTP-Referer", "https://github.com/soul-technologies/SoulMind")
+            requestBuilder.header("X-Title", "SoulMind")
         }
         return ProviderHeaders.apply(requestBuilder, config, options.debugAttempt, options.debugKeySlot, options.debugGroup, options.cacheKey).post(body).build()
     }
