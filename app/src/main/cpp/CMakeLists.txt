@@ -118,3 +118,12 @@ else()
     target_include_directories(harness_local PRIVATE ${JNI_INCLUDE_DIRS})
 endif()
 target_link_options(harness_local PRIVATE "-Wl,-z,max-page-size=16384")
+
+# The espeak-ng arz voice for the on-device engine. The library itself is a prebuilt .so placed in
+# jniLibs by CI (built from the arz fork); this shim only dlopens it, so a build without that .so
+# still compiles, and the voice reports itself unavailable at run time instead of failing to load.
+if(ANDROID)
+    add_library(harness_espeak SHARED voca_espeak.cpp)
+    target_link_libraries(harness_espeak PRIVATE log dl)
+    target_link_options(harness_espeak PRIVATE "-Wl,-z,max-page-size=16384")
+endif()
