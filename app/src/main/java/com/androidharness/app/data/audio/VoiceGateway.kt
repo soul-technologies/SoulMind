@@ -18,6 +18,9 @@ object VoiceGateway {
             VoiceProtocol.ASSEMBLYAI -> AssemblyAiClient.validateKey(provider.resolvedBaseUrl(), apiKey)
             // Edge needs no credential, so there is nothing to validate.
             VoiceProtocol.EDGE -> Result.success(Unit)
+            // On-device needs no key either: it fails only if its files are missing, and the
+            // engine reports that itself when it is asked to speak.
+            VoiceProtocol.ON_DEVICE -> Result.success(Unit)
         }
 
     /** Model ids the provider can serve, or the shipped preset list as a fallback. */
@@ -91,6 +94,8 @@ object VoiceGateway {
             Result.failure(UnsupportedOperationException("Cartesia does not offer speech to text"))
         VoiceProtocol.EDGE ->
             Result.failure(UnsupportedOperationException("Edge does not offer speech to text"))
+        VoiceProtocol.ON_DEVICE ->
+            Result.failure(UnsupportedOperationException("The on-device engine does not offer speech to text"))
     }
 
     suspend fun synthesizeCached(
