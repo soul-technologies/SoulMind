@@ -79,6 +79,12 @@ import com.androidharness.app.ui.common.FilledTonalButton
 import com.androidharness.app.ui.theme.LocalStatusColors
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /*
  * The two engine cards of the Voice & speech page: Listening (speech to text) and
@@ -247,8 +253,11 @@ internal fun VoiceSpeakingCard(
                 }
                 else -> {
                     providerSetupItems(container, provider, provider.id in keyed, scope, actions.keyChanged)
+                    if (provider.protocol == VoiceProtocol.ON_DEVICE) {
+                        item { VocaSetupRow() }
+                    }
                     // Edge has a single voice list and no model choice.
-                    if (provider.protocol != VoiceProtocol.EDGE) {
+                    if (provider.protocol != VoiceProtocol.EDGE && provider.protocol != VoiceProtocol.ON_DEVICE) {
                         item(onClick = actions.pickTtsModel) {
                             VoiceValueRow(
                                 modifier = Modifier.settingsAnchor(R.string.settings_tts_model),
@@ -312,6 +321,89 @@ internal fun VoiceSpeakingCard(
                     )
                 }
             }
+        }
+    }
+}
+
+/**
+ * The on-device engine's two downloads: the model and the eSpeak data tree.
+ *
+ * Both are pinned by size and hash inside VocaTts, and both are installed by staging then renaming,
+ * so a half download is never accepted. The row shows the engine's own reason on failure, verbatim:
+ * that line says whether the model is missing, the data tree is incomplete, or espeak refused it.
+ */
+@Composable
+private fun VocaSetupRow() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val dir = remember { java.io.File(context.filesDir, "voice") }
+    val engine = remember { com.androidharness.app.data.audio.voca.VocaTts(dir) }
+    var busy by remember { mutableStateOf(false) }
+    var progress by remember { mutableStateOf(-1) }
+    var message by remember { mutableStateOf<String?>(null) }
+    var modelOk by remember { mutableStateOf(engine.modelsPresent()) }
+    var dataOk by remember { mutableStateOf(engine.espeakProvisioned()) }
+
+    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(
+            stringResource(R.string.settings_voca_title),
+            style = MaterialTheme.typography.titleMedium,
+        )
+        Text(
+            stringResource(R.string.settings_voca_desc),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        VoiceValueRow(
+            icon = Icons.Rounded.Memory,
+            title = stringResource(R.string.settings_voca_model),
+            value = if (modelOk) stringResource(R.string.settings_voca_present)
+            else stringResource(R.string.settings_voca_missing),
+        )
+        VoiceValueRow(
+            icon = Icons.Rounded.GraphicEq,
+            title = stringResource(R.string.settings_voca_data),
+            value = if (dataOk) stringResource(R.string.settings_voca_present)
+            else stringResource(R.string.settings_voca_missing),
+        )
+        FilledTonalButton(
+            onClick = {
+                if (busy) return@FilledTonalButton
+                busy = true
+                message = null
+                progress = -1
+                scope.launch {
+                    val base = "https://github.com/soultechnologies/SoulMind/releases/latest/download"
+                    val dataErr = withContext(Dispatchers.IO) {
+                        engine.provisionEspeak(base) { pct -> progress = pct }
+                    }
+                    dataOk = engine.espeakProvisioned()
+                    val modelErr = if (dataErr == null) {
+                        withContext(Dispatchers.IO) { engine.download(progress = { pct -> progress = pct }) }
+                    } else null
+                    modelOk = engine.modelsPresent()
+                    message = dataErr ?: modelErr
+                    busy = false
+                    progress = -1
+                }
+            },
+            modifier = Modifier.fillMaxWidth(),
+            enabled = !busy,
+        ) {
+            Text(
+                when {
+                    !busy -> stringResource(R.string.settings_voca_download)
+                    progress >= 0 -> stringResource(R.string.settings_voca_downloading) + " $progress%"
+                    else -> stringResource(R.string.settings_voca_preparing)
+                },
+            )
+        }
+        message?.let { why ->
+            Text(
+                why,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+            )
         }
     }
 }
