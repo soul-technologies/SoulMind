@@ -1380,4 +1380,13 @@
     <string name="stream_writes_title">Stream file writes as text</string>
     <string name="stream_writes_desc">Some servers, including several NVIDIA models, only send a file write once it is finished. For those models the agent writes the file into its reply instead, so you can watch it being written.</string>
     <string name="stream_writes_detected">Models detected so far: %1$d</string>
+    <string name="settings_voca_title">On-device voice</string>
+    <string name="settings_voca_desc">Speaks on the phone with no network and no key. Two files are downloaded once, then verified before use.</string>
+    <string name="settings_voca_model">tiny-voca model</string>
+    <string name="settings_voca_data">eSpeak data (Egyptian Arabic)</string>
+    <string name="settings_voca_present">Ready</string>
+    <string name="settings_voca_missing">Not downloaded</string>
+    <string name="settings_voca_download">Download voice files</string>
+    <string name="settings_voca_downloading">Downloading</string>
+    <string name="settings_voca_preparing">Checking files…</string>
 </resources>
