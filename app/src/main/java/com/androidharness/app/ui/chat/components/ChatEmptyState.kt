@@ -95,7 +95,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.rememberCoroutineScope
-import com.androidharness.app.ui.common.HarnessLogoMorph
+import com.androidharness.app.ui.common.SoulMindRing
 import com.androidharness.app.ui.common.LogoMorph
 import kotlinx.coroutines.launch
 
