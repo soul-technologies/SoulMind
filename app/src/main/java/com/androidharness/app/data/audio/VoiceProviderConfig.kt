@@ -22,6 +22,13 @@ enum class VoiceProtocol(val label: String) {
      * it needs no key. [EdgeTtsClient] speaks this protocol.
      */
     EDGE("Edge"),
+
+    /**
+     * The on-device engine: espeak-ng (arz voice) phonemises, tiny-voca speaks, nothing leaves the
+     * phone. [com.androidharness.app.data.audio.voca.VocaTts] serves this protocol, and it needs
+     * neither a key nor a network once its two downloads are in place.
+     */
+    ON_DEVICE("On-device"),
 }
 
 /**
@@ -73,6 +80,8 @@ object VoicePresets {
     const val ASSEMBLYAI = "assemblyai"
     /** Microsoft Edge's free online reader, reached through an OpenAI-compatible router. */
     const val EDGE = "edge"
+    /** tiny-voca on the phone, no key, no network. */
+    const val ON_DEVICE = "on_device"
 
     const val KEY_URL_GROQ = "https://console.groq.com/keys"
     const val KEY_URL_OPENAI = "https://platform.openai.com/api-keys"
@@ -123,6 +132,19 @@ object VoicePresets {
             ttsModel = "playai-tts",
             ttsVoice = "Fritz-PlayAI",
             keyUrl = KEY_URL_GROQ,
+        ),
+        VoiceProviderConfig(
+            id = ON_DEVICE,
+            name = "On-device (SoulMind)",
+            // Runs entirely on the phone: espeak-ng phonemes plus the tiny-voca model.
+            protocol = VoiceProtocol.ON_DEVICE,
+            baseUrl = "",
+            sttModel = "",
+            ttsModel = "tiny-voca-neural-egyptian-fp32",
+            ttsVoice = "arz",
+            supportsStt = false,
+            supportsTts = true,
+            requiresKey = false,
         ),
         VoiceProviderConfig(
             id = EDGE,
