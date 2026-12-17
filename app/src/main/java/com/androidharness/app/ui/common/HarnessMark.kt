@@ -66,6 +66,19 @@ val PromptMark: ImageVector = ImageVector.Builder(
  * theme) rounded square. Deliberately monochrome, the dynamic accent is reserved
  * for actions, not logos.
  */
+/**
+ * Our mark: the ring from the launcher icon, drawn as a stroked circle so it
+ * reads at any size and needs no vertex-matched geometry.
+ */
+@Composable
+fun SoulMindRing(color: Color, modifier: Modifier = Modifier) {
+    androidx.compose.foundation.Canvas(modifier) {
+        val stroke = size.minDimension * 0.2f
+        drawCircle(color = color, radius = (size.minDimension - stroke) / 2f,
+            style = androidx.compose.ui.graphics.drawscope.Stroke(width = stroke))
+    }
+}
+
 @Composable
 fun HarnessMark(
     size: Dp,
@@ -80,11 +93,7 @@ fun HarnessMark(
         modifier = modifier.size(size),
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Icon(
-                PromptMark,
-                contentDescription = null,
-                modifier = Modifier.size(size * 0.7f),
-            )
+            SoulMindRing(androidx.compose.material3.LocalContentColor.current, Modifier.size(size * 0.7f))
         }
     }
 }

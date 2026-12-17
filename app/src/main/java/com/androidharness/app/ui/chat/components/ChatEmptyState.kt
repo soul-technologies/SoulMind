@@ -316,12 +316,7 @@ private fun ChatHeroMark(icon: ImageVector?, morph: LogoMorph, visible: Boolean)
             // Counter-rotate so the glyph stays upright while the cookie turns.
             val upright = Modifier.graphicsLayer { rotationZ = -(spin + turn.value) }
             if (current == null) {
-                HarnessLogoMorph(
-                    morph = morph,
-                    color = scheme.onPrimaryContainer,
-                    progress = { progress.value },
-                    modifier = Modifier.size(40.dp).then(upright),
-                )
+                SoulMindRing(scheme.onPrimaryContainer, Modifier.size(40.dp).then(upright))
             } else {
                 Icon(current, null, Modifier.size(36.dp).then(upright), tint = scheme.onPrimaryContainer)
             }

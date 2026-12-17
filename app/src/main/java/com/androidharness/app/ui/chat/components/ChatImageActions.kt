@@ -65,7 +65,7 @@ internal object ChatImageActions {
             } else {
                 val parent = context.getExternalFilesDir(Environment.DIRECTORY_PICTURES)
                     ?: File(context.filesDir, "images")
-                val dir = File(parent, "AndroidHarness").apply { mkdirs() }
+                val dir = File(parent, "SoulMind").apply { mkdirs() }
                 val file = File(dir, name)
                 file.writeBytes(bytes)
                 MediaScannerConnection.scanFile(context, arrayOf(file.absolutePath), arrayOf(mimeType), null)
