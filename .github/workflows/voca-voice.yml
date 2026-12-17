@@ -86,6 +86,10 @@ jobs:
         run: |
           set -o pipefail
           APK=$(ls app/build/outputs/apk/debug/*.apk | head -1)
+          # The runner image has no standalone readelf; the NDK always ships llvm-readelf.
+          NDKBIN="${ANDROID_HOME:-/usr/local/lib/android/sdk}/ndk/27.2.12479018/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          READELF="$NDKBIN/llvm-readelf"
+          ls -l "$READELF" || { echo "llvm-readelf missing"; exit 1; }
           rm -rf /tmp/apkx && mkdir -p /tmp/apkx && cd /tmp/apkx
           unzip -o -q "$GITHUB_WORKSPACE/$APK" 'lib/*' 'classes*.dex' 'assets/*'
           {
@@ -100,12 +104,12 @@ jobs:
             echo "-- libespeak-ng.so count: $(find lib -name 'libespeak-ng.so' | wc -l)"
             echo "-- version definitions and needs per .so"
             for f in $(find lib -name '*.so' | sort); do
-              defs=$(readelf -V "$f" 2>/dev/null | sed -n '/Version definition section/,/Version needs section/p' | grep -oE 'Name: VERS_[0-9.]+' | sed 's/Name: //' | sort -u | tr '\n' ',')
-              needs=$(readelf -V "$f" 2>/dev/null | sed -n '/Version needs section/,$p' | grep -oE 'Name: VERS_[0-9.]+' | sed 's/Name: //' | sort -u | tr '\n' ',')
+              defs=$("$READELF" -V "$f" 2>/dev/null | sed -n '/Version definition section/,/Version needs section/p' | grep -oE 'Name: VERS_[0-9.]+' | sed 's/Name: //' | sort -u | tr '\n' ',')
+              needs=$("$READELF" -V "$f" 2>/dev/null | sed -n '/Version needs section/,$p' | grep -oE 'Name: VERS_[0-9.]+' | sed 's/Name: //' | sort -u | tr '\n' ',')
               echo "$f defines=[$defs] needs=[$needs]"
             done
             echo "-- page alignment of the arm64 libs"
-            for f in lib/arm64-v8a/*.so; do echo "$f $(readelf -lW "$f" | grep -m1 LOAD | awk '{print $NF}')"; done
+            for f in lib/arm64-v8a/*.so; do echo "$f $("$READELF" -lW "$f" | grep -m1 LOAD | awk '{print $NF}')"; done
             echo "-- engine present in the dex"
             echo "VocaTts refs: $(strings classes*.dex | grep -c 'data/audio/voca/VocaTts')"
             echo "VocaEspeak refs: $(strings classes*.dex | grep -c 'data/audio/voca/VocaEspeak')"
