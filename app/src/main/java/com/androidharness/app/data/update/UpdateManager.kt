@@ -162,35 +162,76 @@ class UpdateManager(
         require(release.apkUrl?.let(UpdateInstallPolicy::trustedAsset) == true) { "This release has no supported GitHub APK asset." }
         val out = File(updateDir, "pending-update.apk")
         val partial = File(updateDir, "pending-update.apk.part")
-        val request = Request.Builder().url(release.apkUrl!!).build()
-        val call = client.newCall(request); activeCall = call
         try {
-            call.execute().use { response ->
-                check(response.isSuccessful) { "Download failed: HTTP ${response.code}" }
-                val body = requireNotNull(response.body) { "Empty download" }
-                val total = body.contentLength().takeIf { it > 0 } ?: release.apkBytes
-                require(total <= UpdateInstallPolicy.MAX_APK_BYTES) { "Update APK is too large." }
-                val digest = java.security.MessageDigest.getInstance("SHA-256")
-                var read = 0L
-                body.byteStream().use { input -> java.io.FileOutputStream(partial).use { output ->
-                    val buffer = ByteArray(64 * 1024)
-                    while (true) {
-                        if (cancelled.get() || Thread.currentThread().isInterrupted) throw kotlinx.coroutines.CancellationException()
-                        val n = input.read(buffer); if (n < 0) break
-                        read += n; require(read <= UpdateInstallPolicy.MAX_APK_BYTES) { "Update APK is too large." }
-                        output.write(buffer, 0, n); digest.update(buffer, 0, n)
-                        if (!cancelled.get()) _step.value = Step.Downloading(release, if (total > 0) (read * 100 / total).toInt().coerceIn(0, 100) else 0,
-                            read / 1_048_576f, total.coerceAtLeast(0) / 1_048_576f)
+            var lastError = "Update download failed."
+            // A phone connection drops. Three attempts that resume from what already arrived beat
+            // throwing away a hundred megabytes and reporting it as a signing problem.
+            for (attempt in 1..3) {
+                try {
+                    if (release.apkBytes > 0 && partial.exists() && partial.length() > release.apkBytes) partial.delete()
+                    val start = if (partial.exists()) partial.length() else 0L
+                    val request = Request.Builder().url(release.apkUrl!!)
+                        .apply { if (start > 0L) header("Range", "bytes=" + start + "-") }
+                        .build()
+                    val call = client.newCall(request); activeCall = call
+                    call.execute().use { response ->
+                        check(response.code == 200 || response.code == 206) { "Download failed: HTTP " + response.code }
+                        val body = requireNotNull(response.body) { "Empty download" }
+                        // 200 means the server ignored the Range header: start over.
+                        val from = if (response.code == 206) start else 0L
+                        if (from == 0L && partial.exists()) partial.delete()
+                        val declared = release.apkBytes
+                        val sent = body.contentLength()
+                        // The server must send exactly what the release says it holds. A different
+                        // length means this is not the file the release describes.
+                        if (declared > 0 && sent > 0 && response.code == 200 && sent != declared) {
+                            throw IllegalStateException("The release lists " + declared + " bytes but the server is sending " + sent + ".")
+                        }
+                        val total = if (declared > 0) declared else if (sent > 0) sent else 0L
+                        require(total <= UpdateInstallPolicy.MAX_APK_BYTES) { "Update APK is too large." }
+                        var read = from
+                        body.byteStream().use { input -> java.io.FileOutputStream(partial, from > 0L).use { output ->
+                            val buffer = ByteArray(64 * 1024)
+                            while (true) {
+                                if (cancelled.get() || Thread.currentThread().isInterrupted) throw kotlinx.coroutines.CancellationException()
+                                val n = input.read(buffer); if (n < 0) break
+                                read += n; require(read <= UpdateInstallPolicy.MAX_APK_BYTES) { "Update APK is too large." }
+                                output.write(buffer, 0, n)
+                                if (!cancelled.get()) _step.value = Step.Downloading(release, if (total > 0) (read * 100 / total).toInt().coerceIn(0, 100) else 0,
+                                    read / 1_048_576f, total.coerceAtLeast(0) / 1_048_576f)
+                            }
+                            output.fd.sync()
+                        } }
+                        if (read <= 0L) throw IllegalStateException("Update download was empty.")
+                        if (total > 0L && read != total) throw IllegalStateException("Update download was incomplete (" + read + " of " + total + " bytes).")
                     }
-                    output.fd.sync()
-                } }
-                check(read > 0 && (total <= 0 || read == total) && (release.apkBytes <= 0 || read == release.apkBytes)) { "Update download was incomplete." }
-                val hash = digest.digest().joinToString("") { "%02x".format(it) }
-                check(release.apkSha256 == null || release.apkSha256.equals(hash, ignoreCase = true)) { "Update checksum did not match. Download again." }
-                check(partial.renameTo(out)) { "Could not stage the update." }
+                    activeCall = null
+                    if (release.apkSha256 != null) {
+                        val hash = java.security.MessageDigest.getInstance("SHA-256").run {
+                            partial.inputStream().use { input ->
+                                val buffer = ByteArray(64 * 1024)
+                                while (true) { val n = input.read(buffer); if (n < 0) break; update(buffer, 0, n) }
+                            }
+                            digest().joinToString("") { "%02x".format(it) }
+                        }
+                        if (!release.apkSha256.equals(hash, ignoreCase = true)) {
+                            partial.delete()
+                            throw IllegalStateException("Update checksum did not match. Download again.")
+                        }
+                    }
+                    check(partial.renameTo(out)) { "Could not stage the update." }
+                    return@runInterruptible out
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    activeCall = null
+                    lastError = e.message ?: e.javaClass.simpleName
+                    if (attempt >= 3) throw IllegalStateException(lastError)
+                    try { Thread.sleep(1500L * attempt) } catch (interrupted: InterruptedException) { throw kotlinx.coroutines.CancellationException() }
+                }
             }
-            out
-        } finally { activeCall = null; partial.delete() }
+            throw IllegalStateException(lastError)
+        } finally { activeCall = null }
     }
 
     internal fun validateApk(apk: File) {
@@ -324,7 +365,11 @@ class UpdateManager(
         }
 
         private fun parseRelease(root: kotlinx.serialization.json.JsonObject, supportedAbis: List<String>): LatestRelease? {
-            val tag = root["tag_name"]?.jsonPrimitive?.content.orEmpty().removePrefix("v")
+            // Only this app's own tags: v1.2, v2.0.1. A release published in this repository for
+            // another app (a soulmate-1.0, say) must never be offered as this app's update.
+            val rawTag = root["tag_name"]?.jsonPrimitive?.content.orEmpty()
+            if (!rawTag.matches(Regex("""v\d+(?:\.\d+)+"""))) return null
+            val tag = rawTag.removePrefix("v")
             val name = root["name"]?.jsonPrimitive?.content.orEmpty()
             val body = root["body"]?.jsonPrimitive?.content.orEmpty()
             val url = root["html_url"]?.jsonPrimitive?.content.orEmpty()
@@ -339,7 +384,9 @@ class UpdateManager(
                 val knownAbis = listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86")
                 val assetAbi = knownAbis.firstOrNull { lower.contains(it) }
                 val supported = assetAbi == null || assetAbi in supportedAbis
-                if (assetName.endsWith(".apk", ignoreCase = true) && supported && apkUrl == null) {
+                // Only the asset this app publishes, by name: a differently named APK belongs to
+                // another app even when it sits in the same release.
+                if (lower == UpdateInstallPolicy.EXPECTED_ASSET && supported && apkUrl == null) {
                     apkUrl = a["browser_download_url"]?.jsonPrimitive?.content
                     apkName = assetName
                     apkBytes = a["size"]?.jsonPrimitive?.content?.toLongOrNull() ?: 0L
@@ -347,6 +394,10 @@ class UpdateManager(
                 }
             }
             if (tag.isBlank()) return null
+            // A declared size that cannot be a build of this app means the asset is not ours.
+            if (apkUrl != null && apkBytes in 1 until UpdateInstallPolicy.MIN_APK_BYTES) {
+                apkUrl = null; apkName = null; apkBytes = 0L; apkSha256 = null
+            }
             return LatestRelease(tag, name.ifBlank { tag }, body, url, apkUrl, apkName, apkBytes, apkSha256)
         }
 
