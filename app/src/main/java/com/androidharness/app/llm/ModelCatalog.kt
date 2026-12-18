@@ -59,6 +59,9 @@ fun reasoningCapable(modelId: String): Boolean {
  */
 fun visionCapable(modelId: String): Boolean {
     val m = modelId.lowercase()
+    // Known text-only families, checked before the positive list: gpt-oss in particular is
+    // text-only, and sending it an array of content parts is a hard 400 on Groq.
+    if (m.contains("gpt-oss") || Regex("(^|/)oss-[0-9]").containsMatchIn(m)) return false
     if (m.contains("-vl") || m.contains("vision") || m.contains("omni") || m.contains("4o") ||
         m.contains("gemini") || m.contains("claude") || m.contains("gpt-4-turbo") ||
         // V4 Pro is text-only; only the Flash variants support image input.
