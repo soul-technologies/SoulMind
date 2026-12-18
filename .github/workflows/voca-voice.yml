@@ -82,6 +82,13 @@ jobs:
       - name: Assemble the debug APK
         run: ./gradlew :app:assembleDebug --no-daemon --stacktrace
 
+      - name: Upload the debug APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: SoulMind-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          retention-days: 14
+
       - name: Static proof
         run: |
           set -o pipefail
@@ -104,12 +111,12 @@ jobs:
             echo "-- libespeak-ng.so count: $(find lib -name 'libespeak-ng.so' | wc -l)"
             echo "-- version definitions and needs per .so"
             for f in $(find lib -name '*.so' | sort); do
-              defs=$("$READELF" -V "$f" 2>/dev/null | sed -n '/Version definition section/,/Version needs section/p' | grep -oE 'Name: VERS_[0-9.]+' | sed 's/Name: //' | sort -u | tr '\n' ',')
-              needs=$("$READELF" -V "$f" 2>/dev/null | sed -n '/Version needs section/,$p' | grep -oE 'Name: VERS_[0-9.]+' | sed 's/Name: //' | sort -u | tr '\n' ',')
+              defs=$("$READELF" -V "$f" 2>/dev/null | sed -n '/Version definition section/,/Version needs section/p' | { grep -oE 'Name: VERS_[0-9.]+' || test "$?" -eq 1; } | sed 's/Name: //' | sort -u | tr '\n' ',')
+              needs=$("$READELF" -V "$f" 2>/dev/null | sed -n '/Version needs section/,$p' | { grep -oE 'Name: VERS_[0-9.]+' || test "$?" -eq 1; } | sed 's/Name: //' | sort -u | tr '\n' ',')
               echo "$f defines=[$defs] needs=[$needs]"
             done
             echo "-- page alignment of the arm64 libs"
-            for f in lib/arm64-v8a/*.so; do echo "$f $("$READELF" -lW "$f" | grep -m1 LOAD | awk '{print $NF}')"; done
+            for f in lib/arm64-v8a/*.so; do echo "$f $("$READELF" -lW "$f" | awk '/LOAD/ && !seen++ {print $NF}')"; done
             echo "-- engine present in the dex"
             echo "VocaTts refs: $(strings classes*.dex | grep -c 'data/audio/voca/VocaTts')"
             echo "VocaEspeak refs: $(strings classes*.dex | grep -c 'data/audio/voca/VocaEspeak')"
@@ -117,13 +124,6 @@ jobs:
             echo "onnxruntime java refs: $(strings classes*.dex | grep -c 'ai/onnxruntime')"
             echo '```'
           } | tee -a "$GITHUB_STEP_SUMMARY"
-
-      - name: Upload the debug APK
-        uses: actions/upload-artifact@v7
-        with:
-          name: SoulMind-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
-          retention-days: 14
 
       - name: Upload the eSpeak data archive
         uses: actions/upload-artifact@v7
