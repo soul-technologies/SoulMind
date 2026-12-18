@@ -3,6 +3,7 @@ package com.androidharness.app.agent
 import com.androidharness.app.core.ChatMessage
 import com.androidharness.app.core.Diff
 import com.androidharness.app.core.Role
+import com.androidharness.app.core.ChatSmallTalk
 import com.androidharness.app.core.ToolCallData
 import com.androidharness.app.data.CheckpointStore
 import com.androidharness.app.data.ImageStore
@@ -522,7 +523,8 @@ class AgentEngine(
             // replySettings equals nextReplySettings here: the check above copied it over when they differed.
             val round = roundRequest(runRegistry, conversation, visionAvailable, runContext, projectConfig, effectiveMode,
                 replySettings, agentContextEnabled, mode, execWorkspace, sandboxOff, sessionId, workspace, config, options,
-                turnImages, working, systemPrompt, roundsWithoutTodoUpdate, fileBlocksDeclined)
+                turnImages, working, systemPrompt, roundsWithoutTodoUpdate, fileBlocksDeclined,
+                conversation.effectiveInstructions(chatInstructions).isNotEmpty() || alwaysImages)
             var roundRegistry = round.registry
             var tools = round.tools
             var requestSystemPrompt = round.systemPrompt
@@ -542,12 +544,12 @@ class AgentEngine(
                 break
             }
             // Auto-compact before the request grows past the context budget.
-            val estimate = estimateContext(working, requestSystemPrompt, tools, withBreakdown = true)
+            val estimate = estimateContext(if (round.lightTurn) ChatSmallTalk.requestMessages(working) else working, requestSystemPrompt, tools, withBreakdown = true)
             emit(AgentEvent.EstimatedContext(estimate))
             val autoCompactSetting = if (conversation.isChat) 0 else autoCompactTokens()
             val compactThreshold = budget.recovery.scaled(if (conversation.isChat) ChatContextPolicy.compactAt(budget.limit, requestOptions.maxOutputTokens)
                 else AutoCompaction.threshold(autoCompactSetting, budget.limit, requestOptions.maxOutputTokens))
-            val needsCompaction = budget.recovery.forceCompaction || estimate.total >= compactThreshold
+            val needsCompaction = !round.lightTurn && (budget.recovery.forceCompaction || estimate.total >= compactThreshold)
             if ((!localChat || agentContextEnabled) && needsCompaction && (conversation.isChat || working.size > 1)) {
                 // A setting the window cannot honor would otherwise look like compaction firing at random.
                 if (!budget.recovery.forceCompaction) AutoCompaction.loweredNotice(autoCompactSetting, compactThreshold, budget.limit)
@@ -734,8 +736,10 @@ class AgentEngine(
             // One request with its retries; the image fallback below sends it again.
             suspend fun requestRound(allowRetries: Boolean) = StreamRetrier.run(
                 streamFor = {
-                    publishSide()
-                    provider.streamChat(config, apiKey, requestSystemPrompt, working, tools, requestOptions)
+                    val sent = if (round.lightTurn) ChatSmallTalk.requestMessages(working) else working
+                    publishSide(sent)
+                    provider.streamChat(config, apiKey, requestSystemPrompt, sent, tools,
+                        if (round.lightTurn) requestOptions.copy(maxOutputTokens = minOf(requestOptions.maxOutputTokens, 256)) else requestOptions)
                 },
                 onAttemptStart = {
                     codeTracker.clear()
@@ -785,7 +789,7 @@ class AgentEngine(
             // The server says the request is longer than this model accepts there. Learn the
             // window it names, compact, and send again instead of pausing on a request that
             // would only fail the same way when resumed.
-            if (!responseStarted && (!localChat || agentContextEnabled) && working.size > 1) {
+            if (!round.lightTurn && !responseStarted && (!localChat || agentContextEnabled) && working.size > 1) {
                 // compact() announces it and saves the learned window, so this path adds no suspension.
                 if (budget.recover(failure, estimate.total, bufferKey)) continue
             }
@@ -962,6 +966,7 @@ class AgentEngine(
         val systemPrompt: String,
         val bufferKey: String,
         val textWrites: Boolean,
+        val lightTurn: Boolean,
     )
 
     /** The subagent and storage card switches in Settings remove their tools. */
@@ -990,11 +995,15 @@ class AgentEngine(
         systemPrompt: String,
         roundsWithoutTodoUpdate: Int,
         fileBlocksDeclined: Boolean,
+        keepFullChatContext: Boolean,
     ): RoundRequest {
-        // A greeting is not a task. Sending the full prompt, the card protocol and every tool
-        // schema to answer "مساء الخير" is what turned one line into an HTTP 413 on a free tier.
-        val lightTurn = conversation.isChat && com.androidharness.app.core.ChatSmallTalk
-            .isLightTurn(working.lastOrNull { it.role == com.androidharness.app.llm.Role.USER }?.text.orEmpty())
+        val user = working.lastOrNull { it.role == Role.USER }
+        val lightTurn = agentContextEnabled && conversation.isChat && conversation.agent == null &&
+            !keepFullChatContext &&
+            config.baseUrl.trimEnd('/').equals("https://api.groq.com/openai/v1", ignoreCase = true) &&
+            config.model.equals("gpt-oss-120b", ignoreCase = true) &&
+            user != null && working.lastOrNull() === user && user.images.isEmpty() && user.imageData.isEmpty() &&
+            ChatSmallTalk.isLightTurn(user.text)
         val roundRegistry = settingsTools((if (conversation.isChat && !visionAvailable)
             runRegistry.without(setOf("view_chat_image", "zoom_chat_image")) else runRegistry)
             .filter { !runContext.denies(it) && com.androidharness.app.config.ConfigToolPolicy.permission(projectConfig, it, effectiveMode) != "deny" }, settings)
@@ -1008,9 +1017,9 @@ class AgentEngine(
                 modelIdentity(config, options.modelCatalogs) +
                 searchConfiguration?.let { "\n## Current web research configuration\n$it\n" }.orEmpty() else ""
         turnImages.update(working)
-        val imageInventory = if (conversation.isChat && visionAvailable)
+        val imageInventory = if (!lightTurn && conversation.isChat && visionAvailable)
             com.androidharness.app.tools.ChatImageInventory.promptSources(turnImages.sources(), imageStore::metadata) else ""
-        var requestSystemPrompt = if (!agentContextEnabled) "" else if (lightTurn) com.androidharness.app.core.ChatSmallTalk.PROMPT else if (conversation.isChat) systemPrompt + environment + imageInventory else com.androidharness.app.caveman.CavemanPolicy.apply(
+        var requestSystemPrompt = if (!agentContextEnabled) "" else if (lightTurn) ChatSmallTalk.PROMPT else if (conversation.isChat) systemPrompt + environment + imageInventory else com.androidharness.app.caveman.CavemanPolicy.apply(
             systemPrompt + environment + TodoPrompt.format(
                 todoStore?.takeIf { !conversation.isChat && it.owner.value == sessionId }?.todos?.value.orEmpty(),
                 roundsWithoutTodoUpdate,
@@ -1026,7 +1035,7 @@ class AgentEngine(
             (bufferKey in settings.bufferedToolCallModels || TextFileWrites.buffersToolCalls(config.baseUrl)) &&
             tools.any { it.name == "write_file" }
         if (textWrites) requestSystemPrompt += TextFileWrites.prompt()
-        return RoundRequest(roundRegistry, tools, requestSystemPrompt, bufferKey, textWrites)
+        return RoundRequest(roundRegistry, tools, requestSystemPrompt, bufferKey, textWrites, lightTurn)
     }
 
     /** Where a research turn spends its time: one line per model round. */
@@ -1293,10 +1302,7 @@ class AgentEngine(
                 }
 
                 val failure = StreamRetrier.run(
-                    // A long conversation must not creep back over the provider's limit: send the
-                    // newest messages that fit, always starting at a user message.
-                    streamFor = { provider.streamChat(config, context.apiKey, context.systemPrompt,
-                        com.androidharness.app.core.ChatSmallTalk.bounded(working.toList()), context.tools, context.options) },
+                    streamFor = { provider.streamChat(config, context.apiKey, context.systemPrompt, working.toList(), context.tools, context.options) },
                     onAttemptStart = {
                         text = StringBuilder(); thinking = StringBuilder(); calls = mutableListOf()
                         responseState = null; timing = ThinkingTiming(); finishReason = null
