@@ -155,16 +155,25 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -e
-          TAG="v1.4"
+          VER=$(grep -o 'versionName = "[^"]*"' app/build.gradle.kts | head -1 | cut -d'"' -f2)
+          TAG="v$VER"
           APK=app/build/outputs/apk/release/app-release.apk
-          NOTES="SoulMind 1.3. On-device voice, brand pass and credit line, plus: OpenAI-compatible hosts now get plain-string content instead of image parts when the model cannot see, self-diagnosing update errors, and releases tagged at the commit they were built from. Installs over 1.0 as an ordinary update. The voice files download on first use."
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$APK" /tmp/espeak-arz-data.zip --clobber
-          else
-            # --target pins the tag to the commit this APK was built from. Without it GitHub tags
-            # the default branch's tip, so the release page describes code that is not in the APK.
-            gh release create "$TAG" "$APK" /tmp/espeak-arz-data.zip --target "$GITHUB_SHA" --title "SoulMind $TAG" --notes "$NOTES"
-          fi
+          NOTES="SoulMind $VER. On-device voice with the Cairene eSpeak voice, plus two fixes: a greeting typed on its own now takes the light path instead of a full tool-laden request, and the updater reads the archive signature correctly on Android 10 so a correctly signed update is not refused. Installs over 1.4 as an ordinary update. The voice files download on first use."
+          # Never rewrite an existing tag or asset: this step fails instead. A network
+          # error must never be read as "tag missing".
+          exists=unknown
+          for i in 1 2 3 4 5; do
+            if out=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" 2>&1); then exists=yes; break; fi
+            case "$out" in
+              *"Not Found"*|*404*) exists=no; break ;;
+            esac
+            echo "tag check attempt $i could not reach GitHub: $out"
+            sleep 10
+          done
+          echo "tag $TAG exists: $exists"
+          if [ "$exists" = "unknown" ]; then echo "could not check tag $TAG, not publishing"; exit 1; fi
+          if [ "$exists" = "yes" ]; then echo "Release tag already exists: $TAG"; exit 1; fi
+          gh release create "$TAG" "$APK" /tmp/espeak-arz-data.zip --target "$GITHUB_SHA" --title "SoulMind $TAG" --notes "$NOTES"
           gh release view "$TAG" --json assets --jq '.assets[] | "\(.name) \(.size) \(.url)"'
 
       - name: Upload the release APK
