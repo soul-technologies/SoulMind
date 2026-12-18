@@ -11,12 +11,9 @@ name: Release APK (branch, voice)
 # no signing change.
 
 on:
+  # Manual only until the next version is deliberately cut: a push must never re-publish a tag
+  # whose bytes someone may already have downloaded.
   workflow_dispatch: {}
-  push:
-    branches: [voca-on-device]
-    paths:
-      - "app/**"
-      - ".github/workflows/voca-release.yml"
 
 permissions:
   contents: write
@@ -165,7 +162,9 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "$APK" /tmp/espeak-arz-data.zip --clobber
           else
-            gh release create "$TAG" "$APK" /tmp/espeak-arz-data.zip --title "SoulMind $TAG" --notes "$NOTES"
+            # --target pins the tag to the commit this APK was built from. Without it GitHub tags
+            # the default branch's tip, so the release page describes code that is not in the APK.
+            gh release create "$TAG" "$APK" /tmp/espeak-arz-data.zip --target "$GITHUB_SHA" --title "SoulMind $TAG" --notes "$NOTES"
           fi
           gh release view "$TAG" --json assets --jq '.assets[] | "\(.name) \(.size) \(.url)"'
 
