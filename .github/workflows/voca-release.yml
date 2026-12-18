@@ -11,8 +11,14 @@ name: Release APK (branch, voice)
 # no signing change.
 
 on:
-  # Manual only: a push must never re-publish a tag whose bytes someone may already have.
+  # Temporarily on to cut v1.4 from this branch: the workflow_dispatch button is not offered for
+  # this file on a branch, so the cut is made by a push. Turned off again right after v1.4.
   workflow_dispatch: {}
+  push:
+    branches: [voca-on-device]
+    paths:
+      - "app/**"
+      - ".github/workflows/voca-release.yml"
 
 permissions:
   contents: write
