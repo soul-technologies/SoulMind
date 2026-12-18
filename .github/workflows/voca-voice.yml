@@ -89,6 +89,34 @@ jobs:
           path: app/build/outputs/apk/debug/*.apk
           retention-days: 14
 
+      - name: Verify greeting and archive checks from the built APK
+        run: |
+          set -euo pipefail
+          apk=$(find app/build/outputs/apk/debug -maxdepth 1 -name '*.apk' -print -quit)
+          test -n "$apk"
+          dex=$(find "$ANDROID_HOME/build-tools" -name dexdump -type f | sort -V | tail -n 1)
+          test -x "$dex"
+          mkdir -p /tmp/update-proof-dex
+          unzip -qo "$apk" 'classes*.dex' -d /tmp/update-proof-dex
+          for file in /tmp/update-proof-dex/classes*.dex; do
+            "$dex" -d "$file" | awk '
+              /Class descriptor/ { keep = /Lcom\/androidharness\/app\/(core\/ChatSmallTalk|agent\/AgentEngine|data\/update\/UpdateManager)/ }
+              keep && ($0 ~ /Class descriptor|name *:|مساء الخير ازيك|requestMessages|isLightTurn|getLightTurn|getPackageArchiveInfo|getApkContentsSigners|different key|or-int.*(#[+-]64|#0x40)|streamChat/) { print }
+            '
+          done > /tmp/update-dex-evidence.txt
+          python3 -c 'from pathlib import Path; assert any("مساء الخير ازيك".encode() in p.read_bytes() for p in Path("/tmp/update-proof-dex").glob("classes*.dex")); print("Exact Arabic greeting present in the built dex")'
+          grep -q 'ChatSmallTalk.*isLightTurn' /tmp/update-dex-evidence.txt
+          grep -q 'ChatSmallTalk.*requestMessages' /tmp/update-dex-evidence.txt
+          grep -q 'getPackageArchiveInfo' /tmp/update-dex-evidence.txt
+          grep -q 'getApkContentsSigners' /tmp/update-dex-evidence.txt
+          {
+            echo '## Compiled greeting and updater evidence'
+            sha256sum "$apk"
+            echo '```'
+            grep -E 'مساء الخير ازيك|ChatSmallTalk.*(isLightTurn|requestMessages)|getPackageArchiveInfo|getApkContentsSigners|or-int.*(#[+-]64|#0x40)' /tmp/update-dex-evidence.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Static proof
         run: |
           set -o pipefail
