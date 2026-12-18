@@ -2864,6 +2864,17 @@ private fun AboutSection(container: AppContainer) {
         ) {
             HarnessMark(size = 58.dp)
             Text("SoulMind", style = MaterialTheme.typography.titleLarge)
+            // The credit sits with the mark, in the same two quiet lines as the empty state.
+            Text(
+                "AHMED ADEL",
+                style = MaterialTheme.typography.labelMedium,
+                color = scheme.onSurfaceVariant,
+            )
+            Text(
+                "Soul Technologies",
+                style = MaterialTheme.typography.labelSmall,
+                color = scheme.onSurfaceVariant.copy(alpha = 0.75f),
+            )
             Text(
                 uiContext.getString(R.string.ui_a_coding_agent_that_lives_on_your),
                 style = MaterialTheme.typography.bodyMedium,
