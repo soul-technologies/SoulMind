@@ -205,6 +205,25 @@ class UpdateManager(
         val installedSigners = if (android.os.Build.VERSION.SDK_INT >= 28) digest(current.signingInfo?.apkContentsSigners) else digest(current.signatures)
         val newSigners = if (android.os.Build.VERSION.SDK_INT >= 28) digest(candidate.signingInfo?.apkContentsSigners) else digest(candidate.signatures)
         val history = if (android.os.Build.VERSION.SDK_INT >= 28) digest(candidate.signingInfo?.signingCertificateHistory).ifEmpty { newSigners } else newSigners
+        // One sentence for three different causes told nobody anything, and cost an hour of guessing
+        // at midnight. Each condition now says which one it is, with the values that failed.
+        require(current.packageName == candidate.packageName) {
+            "This update is for ${candidate.packageName}, but the app installed here is ${current.packageName}."
+        }
+        require(version(candidate) >= version(current)) {
+            "This update is version ${version(candidate)}, which is older than the installed ${version(current)}."
+        }
+        require(installedSigners.isNotEmpty()) { "The installed app's signing certificate could not be read." }
+        require(newSigners.isNotEmpty()) { "The downloaded APK has no readable signing certificate." }
+        val sameSigner = if (installedSigners.size > 1 || newSigners.size > 1) {
+            installedSigners == newSigners
+        } else {
+            installedSigners.all { it in history }
+        }
+        require(sameSigner) {
+            "This update is signed with a different key than the installed app " +
+                "(installed ${installedSigners.first().take(16)}…, update ${newSigners.first().take(16)}…)."
+        }
         require(UpdateInstallPolicy.compatible(current.packageName, candidate.packageName, version(current), version(candidate), installedSigners, newSigners, history)) {
             "This APK is incompatible with the installed app, has a different signing certificate, or is an older build."
         }
