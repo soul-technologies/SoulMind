@@ -13,11 +13,6 @@ name: Release APK (branch, voice)
 on:
   # Manual only: a push must never re-publish a tag whose bytes someone may already have.
   workflow_dispatch: {}
-  # Temporary: this workflow lives only on the branch, and GitHub only offers the
-  # "Run workflow" button for workflows on the default branch. This one push starts
-  # the 1.5 cut; the trigger is removed in the next commit.
-  push:
-    branches: [voca-on-device]
 
 permissions:
   contents: write
