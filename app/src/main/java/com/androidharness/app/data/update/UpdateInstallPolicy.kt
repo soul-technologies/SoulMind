@@ -7,6 +7,10 @@ enum class UpdateInstallMethod { AUTO, ROOT, SHIZUKU, SYSTEM }
 
 internal object UpdateInstallPolicy {
     const val MAX_APK_BYTES = 512L * 1024 * 1024
+    /** This app publishes exactly one APK asset name. Anything else in a release is not our build. */
+    const val EXPECTED_ASSET = "app-release.apk"
+    /** No real build of this app is smaller than this, so a smaller asset is not ours. */
+    const val MIN_APK_BYTES = 8L * 1024 * 1024
     fun command(apk: File, user: Int): Array<String> {
         require(apk.isFile && apk.length() in 1..MAX_APK_BYTES && user >= 0) { "Update APK is unavailable." }
         val path = "'" + apk.absolutePath.replace("'", "'\\''") + "'"
