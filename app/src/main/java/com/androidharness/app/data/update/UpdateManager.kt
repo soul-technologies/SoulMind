@@ -236,16 +236,18 @@ class UpdateManager(
 
     internal fun validateApk(apk: File) {
         val pm = context.packageManager
-        val flags = if (android.os.Build.VERSION.SDK_INT >= 28) android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES else android.content.pm.PackageManager.GET_SIGNATURES
+        @Suppress("DEPRECATION")
+        val legacy = android.content.pm.PackageManager.GET_SIGNATURES
+        val flags = if (android.os.Build.VERSION.SDK_INT >= 28) android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES else legacy
         val current = pm.getPackageInfo(context.packageName, flags)
-        val candidate = requireNotNull(pm.getPackageArchiveInfo(apk.absolutePath, flags)) { "The downloaded file is not a valid APK." }
+        // Android 10 collects and verifies archive certificates only when the legacy flag is set.
+        val candidate = requireNotNull(pm.getPackageArchiveInfo(apk.absolutePath, flags or legacy)) { "The downloaded file is not a valid APK." }
         fun version(info: android.content.pm.PackageInfo) = if (android.os.Build.VERSION.SDK_INT >= 28) info.longVersionCode else info.versionCode.toLong()
         fun digest(signatures: Array<android.content.pm.Signature>?) = signatures.orEmpty().map {
             java.security.MessageDigest.getInstance("SHA-256").digest(it.toByteArray()).joinToString("") { b -> "%02x".format(b) }
         }.toSet()
         val installedSigners = if (android.os.Build.VERSION.SDK_INT >= 28) digest(current.signingInfo?.apkContentsSigners) else digest(current.signatures)
         val newSigners = if (android.os.Build.VERSION.SDK_INT >= 28) digest(candidate.signingInfo?.apkContentsSigners) else digest(candidate.signatures)
-        val history = if (android.os.Build.VERSION.SDK_INT >= 28) digest(candidate.signingInfo?.signingCertificateHistory).ifEmpty { newSigners } else newSigners
         // One sentence for three different causes told nobody anything, and cost an hour of guessing
         // at midnight. Each condition now says which one it is, with the values that failed.
         require(current.packageName == candidate.packageName) {
@@ -256,17 +258,9 @@ class UpdateManager(
         }
         require(installedSigners.isNotEmpty()) { "The installed app's signing certificate could not be read." }
         require(newSigners.isNotEmpty()) { "The downloaded APK has no readable signing certificate." }
-        val sameSigner = if (installedSigners.size > 1 || newSigners.size > 1) {
-            installedSigners == newSigners
-        } else {
-            installedSigners.all { it in history }
-        }
-        require(sameSigner) {
+        require(installedSigners == newSigners) {
             "This update is signed with a different key than the installed app " +
                 "(installed ${installedSigners.first().take(16)}…, update ${newSigners.first().take(16)}…)."
-        }
-        require(UpdateInstallPolicy.compatible(current.packageName, candidate.packageName, version(current), version(candidate), installedSigners, newSigners, history)) {
-            "This APK is incompatible with the installed app, has a different signing certificate, or is an older build."
         }
         require((candidate.applicationInfo?.minSdkVersion ?: 1) <= android.os.Build.VERSION.SDK_INT) { "This update needs a newer Android version." }
         java.util.zip.ZipFile(apk).use { zip ->
