@@ -490,8 +490,14 @@ class OpenAiCompatProvider(
     private fun serializeMessage(m: ChatMessage, config: ProviderConfig): JsonObject = when (m.role) {
         Role.USER -> buildJsonObject {
             put("role", "user")
-            if (m.imageData.isEmpty()) {
-                put("content", m.text)
+            // A content array is only valid for a model that accepts image parts. Sending one to a
+            // text-only model is a hard 400 on several OpenAI-compatible hosts (Groq rejects
+            // "messages[1].content must be a string"), so the array is built only when the model
+            // can actually see, and the text says plainly when an attachment had to be dropped.
+            val parts = m.imageData.isNotEmpty() && visionCapable(config.model)
+            if (!parts) {
+                put("content", if (m.imageData.isEmpty()) m.text else m.text +
+                    "\n\n[" + m.imageData.size + " image(s) were attached, but this model cannot read images.]")
             } else {
                 putJsonArray("content") {
                     add(buildJsonObject {
@@ -538,8 +544,9 @@ class OpenAiCompatProvider(
         Role.TOOL -> buildJsonObject {
             put("role", "tool")
             put("tool_call_id", m.toolCallId ?: "")
-            if (m.imageData.isEmpty()) {
-                put("content", m.text)
+            if (m.imageData.isEmpty() || !visionCapable(config.model)) {
+                put("content", if (m.imageData.isEmpty()) m.text else m.text +
+                    "\n\n[" + m.imageData.size + " image(s) were attached, but this model cannot read images.]")
             } else {
                 putJsonArray("content") {
                     if (m.text.isNotBlank()) {
