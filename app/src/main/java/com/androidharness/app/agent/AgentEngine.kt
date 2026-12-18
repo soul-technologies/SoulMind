@@ -991,22 +991,26 @@ class AgentEngine(
         roundsWithoutTodoUpdate: Int,
         fileBlocksDeclined: Boolean,
     ): RoundRequest {
+        // A greeting is not a task. Sending the full prompt, the card protocol and every tool
+        // schema to answer "مساء الخير" is what turned one line into an HTTP 413 on a free tier.
+        val lightTurn = conversation.isChat && com.androidharness.app.core.ChatSmallTalk
+            .isLightTurn(working.lastOrNull { it.role == com.androidharness.app.llm.Role.USER }?.text.orEmpty())
         val roundRegistry = settingsTools((if (conversation.isChat && !visionAvailable)
             runRegistry.without(setOf("view_chat_image", "zoom_chat_image")) else runRegistry)
             .filter { !runContext.denies(it) && com.androidharness.app.config.ConfigToolPolicy.permission(projectConfig, it, effectiveMode) != "deny" }, settings)
         val searchConfiguration = (roundRegistry.get("web_search") as? com.androidharness.app.tools.WebSearchTool)?.configurationNote()
-        val tools = if (!agentContextEnabled) emptyList() else roundRegistry.schemas(
+        val tools = if (!agentContextEnabled || lightTurn) emptyList() else roundRegistry.schemas(
             readOnlyOnly = mode == AgentMode.PLAN,
             context = ToolContext(execWorkspace, sandboxOff, sessionId, configuration = projectConfig, skills = runContext.skills),
         )
-        val environment = if (agentContextEnabled)
+        val environment = if (agentContextEnabled && !lightTurn)
             runtimeEnvironment(workspace, sessionId, mode, effectiveMode, tools, conversation.isChat) +
                 modelIdentity(config, options.modelCatalogs) +
                 searchConfiguration?.let { "\n## Current web research configuration\n$it\n" }.orEmpty() else ""
         turnImages.update(working)
         val imageInventory = if (conversation.isChat && visionAvailable)
             com.androidharness.app.tools.ChatImageInventory.promptSources(turnImages.sources(), imageStore::metadata) else ""
-        var requestSystemPrompt = if (!agentContextEnabled) "" else if (conversation.isChat) systemPrompt + environment + imageInventory else com.androidharness.app.caveman.CavemanPolicy.apply(
+        var requestSystemPrompt = if (!agentContextEnabled) "" else if (lightTurn) com.androidharness.app.core.ChatSmallTalk.PROMPT else if (conversation.isChat) systemPrompt + environment + imageInventory else com.androidharness.app.caveman.CavemanPolicy.apply(
             systemPrompt + environment + TodoPrompt.format(
                 todoStore?.takeIf { !conversation.isChat && it.owner.value == sessionId }?.todos?.value.orEmpty(),
                 roundsWithoutTodoUpdate,
@@ -1289,7 +1293,10 @@ class AgentEngine(
                 }
 
                 val failure = StreamRetrier.run(
-                    streamFor = { provider.streamChat(config, context.apiKey, context.systemPrompt, working.toList(), context.tools, context.options) },
+                    // A long conversation must not creep back over the provider's limit: send the
+                    // newest messages that fit, always starting at a user message.
+                    streamFor = { provider.streamChat(config, context.apiKey, context.systemPrompt,
+                        com.androidharness.app.core.ChatSmallTalk.bounded(working.toList()), context.tools, context.options) },
                     onAttemptStart = {
                         text = StringBuilder(); thinking = StringBuilder(); calls = mutableListOf()
                         responseState = null; timing = ThinkingTiming(); finishReason = null
