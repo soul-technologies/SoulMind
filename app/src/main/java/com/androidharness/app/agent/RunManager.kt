@@ -71,6 +71,11 @@ class RunManager(
     private val chatModels: com.androidharness.app.data.ChatModelRepository =
         com.androidharness.app.data.ChatModelRepository(settings, providers, sessions),
     private val canRun: suspend () -> Boolean = { true },
+    /**
+     * Answers the plain-word asks (a reminder, a fact to keep) without a model, so they
+     * work on a small on-device model that cannot call tools. Null means Chat only.
+     */
+    private val chatAction: (suspend (sessionId: String, text: String) -> String?)? = null,
 ) {
 
     val controls = TaskControlStore(java.io.File(context.filesDir, "task-controls"))
@@ -549,6 +554,24 @@ class RunManager(
                 }
             }
             rewindAndTruncate(sid, replacementMessageId)
+        }
+        // A reminder or a fact asked for in plain words is done here, without the model.
+        // Nothing else changes: if the sentence is not one of those, the run goes on as before.
+        val quickAction = chatAction
+        if (quickAction != null && conversation.isChat && !resume && !subagentContinuation &&
+            followUpRunId == null && replacementMessageId == null && automationRunId == null &&
+            imageRefs.isEmpty() && text.isNotBlank()
+        ) {
+            val reply = quickAction.invoke(sid, text)
+            if (reply != null) {
+                val quickTurn = UUID.randomUUID().toString()
+                val quickId = queuedPromptId ?: "$quickTurn-user"
+                sessions.addMessage(sid, ChatMessage(role = Role.USER, text = text, turnId = quickTurn, id = quickId), quickTurn)
+                sessions.addMessage(sid, ChatMessage(role = Role.ASSISTANT, text = reply, turnId = quickTurn), quickTurn)
+                if (conversation.draftText.isNotBlank()) sessions.saveConversation(sid, conversation.copy(draftText = ""))
+                controls.update(sid) { it.copy(queue = it.queue.filterNot { q -> q.id == quickId }, status = "idle", completed = true) }
+                return sid
+            }
         }
         val runId = if (followUpRunId == null) followUps.begin(sid)
             else followUps.advance(sid, followUpRunId) ?: return sid

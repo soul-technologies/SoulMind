@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_control_title">التحكم في التطبيقات</string>
+    <string name="app_control_on">شغال. يقدر يقرا الشاشة ويدوس ويكتب بدالك.</string>
+    <string name="app_control_off">مقفول. دوس تشغله من إعدادات إمكانية الوصول في النظام.</string>
+    <string name="app_control_body">دي خدمة إمكانية الوصول بتاعة أندرويد. بتخلي الوكيل يقرا اللي على الشاشة ويتصرف: يدوس زرار، يكتب في خانة، يعمل سكرول، يرجع. مش بيتصرف غير لما تطلب منه حاجة، وتقدر تقفله من هنا أو من إعدادات النظام في أي وقت.</string>
+    <string name="app_control_service_description">بيخلي سول مايند يقرا الشاشة ويتصرف فيها لما تطلب منه يعمل حاجة في تطبيق تاني.</string>
+</resources>

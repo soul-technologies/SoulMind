@@ -116,6 +116,7 @@ internal fun ChatOptionsSection(
         }
     }
     if (reminders != null) ChatRemindersSection(settings.chatRemindersEnabled, reminders, onRemindersEnabled)
+    AppControlSection()
     SettingsAnchor(R.string.settings_image_frequency) {
         ChoicePanel(
             title = R.string.settings_image_frequency,

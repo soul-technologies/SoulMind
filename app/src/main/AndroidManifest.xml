@@ -211,6 +211,19 @@
                 <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
             </intent-filter>
         </receiver>
+        <!-- The hands: reads the screen and acts on it, only while the user has it switched on. -->
+        <service
+            android:name=".access.AppControlService"
+            android:exported="false"
+            android:label="@string/app_control_title"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/app_control_service" />
+        </service>
         <service android:name=".telegram.TelegramService" android:exported="false" android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="User-enabled remote control of local coding chats, tool approvals and task progress through a paired Telegram account, with visible pause and stop controls" />

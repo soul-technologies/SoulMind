@@ -468,6 +468,8 @@ private fun parseSettingsTarget(target: String): Pair<SettingsPage, Int?>? {
 @StringRes
 internal fun settingsDeepLinkAnchor(target: String): Int? = when (target) {
     "planning" -> R.string.settings_anchor_dual_planning
+    "memory" -> R.string.settings_memory
+    "appcontrol" -> R.string.app_control_title
     "voice" -> R.string.settings_anchor_stt
     else -> parseSettingsTarget(target)?.second
 }

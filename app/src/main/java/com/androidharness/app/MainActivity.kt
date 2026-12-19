@@ -290,8 +290,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun handleSessionIntent(intent: Intent?) {
-        if (intent?.getStringExtra(com.androidharness.app.telegram.TelegramService.EXTRA_SETTINGS) == "telegram") {
-            container.pendingSettingsScroll.value = "telegram"
+        // Opens Settings at a named entry, so a notification or a link can land on the right row.
+        intent?.getStringExtra(com.androidharness.app.telegram.TelegramService.EXTRA_SETTINGS)?.let { target ->
+            container.pendingSettingsScroll.value = target
         }
         val sessionId = intent?.getStringExtra(AgentService.EXTRA_SESSION_ID) ?: return
         intent.getStringExtra(AgentService.EXTRA_SUBAGENT_CALL_ID)?.let { callId ->

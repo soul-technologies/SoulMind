@@ -62,8 +62,8 @@ android {
         applicationId = "com.soultechnologies.soulmind"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 7
+        versionName = "1.6"
         buildConfigField("String", "GITHUB_CLIENT_ID", "\"$githubClientId\"")
         buildConfigField("boolean", "PLAY_DISTRIBUTION", (distributionChannel == "play").toString())
         if (hasNdk) {
@@ -156,6 +156,11 @@ android {
         // Delivered separately by Play or the pinned GitHub runtime package.
         jniLibs.excludes += "**/libggml-vulkan.so"
         jniLibs.excludes += "**/libharness_gpu_unavailable.so"
+        // The on-device voice runs on ONNX Runtime, and only on 64-bit. Dropping the other ABIs
+        // keeps ~57 MB out of the universal APK; those builds report the voice as unavailable.
+        jniLibs.excludes += "**/armeabi-v7a/libonnxruntime*.so"
+        jniLibs.excludes += "**/x86/libonnxruntime*.so"
+        jniLibs.excludes += "**/x86_64/libonnxruntime*.so"
         resources {
             excludes += setOf(
                 "META-INF/DEPENDENCIES", "META-INF/LICENSE", "META-INF/LICENSE.txt", "META-INF/NOTICE", "META-INF/NOTICE.txt",
@@ -254,6 +259,9 @@ dependencies {
     implementation(libs.shizuku.provider)
     // In-app code editor (gutter, undo/redo, search engine) for the file manager.
     implementation(libs.sora.editor)
+    // On-device voice: tiny-voca runs on ONNX Runtime. This app has no other ORT consumer, so
+    // there is exactly one runtime and no versioned-symbol conflict to satisfy.
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.22.0")
 
     testImplementation(libs.junit)
 
