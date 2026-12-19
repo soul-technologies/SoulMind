@@ -30,17 +30,13 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          echo "token length: ${#GH_TOKEN}"
-          gh auth status || true
-          echo "repo permission: $(gh api "repos/$GITHUB_REPOSITORY" --jq '.permissions' || echo none)"
-          echo "release create probe:"
-          if gh api -X POST "repos/$GITHUB_REPOSITORY/releases" -f tag_name=diag-in-release -f name=diag-in-release -f draft=true --jq .id; then
-            echo "DIAG CREATE OK"
-            gh release delete diag-in-release --yes -R "$GITHUB_REPOSITORY" && echo "diag release deleted"
-          else
-            echo "DIAG CREATE FAILED"
-          fi
-
+          try() {
+            name="$1"; shift
+            if out=$("$@" 2>&1); then echo "OK  $name"; gh release delete "$name" --yes -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || true; else echo "ERR $name :: $out"; fi
+          }
+          try v1.5-early      gh release create v1.5-early --target "$GITHUB_SHA" --title t --notes n -R "$GITHUB_REPOSITORY"
+          try v1.5            gh release create v1.5 --draft --target "$GITHUB_SHA" --title t --notes n -R "$GITHUB_REPOSITORY"
+          try v1.5-draft2     gh api -X POST "repos/$GITHUB_REPOSITORY/releases" -F tag_name=v1.5-draft2 -F name=v1.5-draft2 -F draft=true -F target_commitish="$GITHUB_SHA" --jq .id
       - name: Set up JDK 21
         uses: actions/setup-java@v6
         with:
