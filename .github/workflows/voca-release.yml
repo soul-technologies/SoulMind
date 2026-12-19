@@ -20,7 +20,19 @@ permissions:
   contents: write
 
 jobs:
-  release:
+  diag:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: same probe in a second job
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "diag repo permission: $(gh api "repos/$GITHUB_REPOSITORY" --jq '.permissions' || echo none)"
+          if out=$(gh release create diag-shape --target "$GITHUB_SHA" --title t --notes n -R "$GITHUB_REPOSITORY" 2>&1); then echo "diag CREATE OK"; gh release delete diag-shape --yes -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || true; else echo "diag CREATE ERR :: $out"; fi
+  publish:
     permissions:
       contents: write
     runs-on: ubuntu-latest
