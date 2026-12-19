@@ -21,6 +21,7 @@ import android.provider.Settings
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
+import com.androidharness.app.R
 
 /**
  * The hands: a user-enabled accessibility service that reads the screen in front of him and acts on
@@ -128,7 +129,7 @@ class AppControlService : AccessibilityService() {
 
     private fun role(node: AccessibilityNodeInfo): String = when {
         node.isEditable -> "field"
-        node.isButton -> "button"
+        node.className?.contains("Button") == true -> "button"
         node.isCheckable -> "check"
         node.isScrollable -> "list"
         node.isClickable -> "tap"

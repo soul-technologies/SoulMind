@@ -446,7 +446,7 @@ class AppContainer(val appContext: Context) {
             com.androidharness.app.tools.GitHubSearchTool(fetchClient) { github.accessToken() },
             com.androidharness.app.tools.GitHubFileTool(fetchClient) { github.accessToken() }) +
             // Resolved on each call: the manager is declared below.
-            com.androidharness.app.tools.ReminderTools.all({ reminders }, { clockAlarms }),
+            com.androidharness.app.tools.ReminderTools.all({ reminders }, { clockAlarms }) +
             com.androidharness.app.tools.AppControlTools.all(),
         remindersEnabled = { settings.settings.first().chatRemindersEnabled },
         imageText = imageText,
