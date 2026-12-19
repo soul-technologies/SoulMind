@@ -20,28 +20,9 @@ permissions:
   contents: write
 
 jobs:
-  diag:
-    if: github.event_name == 'push'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v7
-      - name: which release call is refused
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          dd if=/dev/zero of=/tmp/small.bin bs=1M count=1 status=none
-          dd if=/dev/zero of=/tmp/big.bin bs=1M count=130 status=none
-          try() {
-            name="$1"; shift
-            if out=$("$@" 2>&1); then echo "OK  $name"; gh release delete "$name" --yes -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || true; else echo "ERR $name :: $out"; fi
-          }
-          try diag-small-asset gh release create diag-small-asset /tmp/small.bin --target "$GITHUB_SHA" --title t --notes n -R "$GITHUB_REPOSITORY"
-          try diag-big-asset   gh release create diag-big-asset /tmp/big.bin /tmp/small.bin --target "$GITHUB_SHA" --title t --notes n -R "$GITHUB_REPOSITORY"
-          try diag-two-assets  gh release create diag-two-assets /tmp/small.bin /tmp/big.bin --target "$GITHUB_SHA" --title t --notes n -R "$GITHUB_REPOSITORY"
   release:
-    if: github.event_name == 'workflow_dispatch'
+    # Declared on the job as well as the workflow: this is the form proven to give the
+    # token write while the repository default stays read-only.
     permissions:
       contents: write
     runs-on: ubuntu-latest
@@ -178,6 +159,7 @@ jobs:
       - name: Publish the release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
         run: |
           set -e
           VER=$(grep -o 'versionName = "[^"]*"' app/build.gradle.kts | head -1 | cut -d'"' -f2)
@@ -198,9 +180,16 @@ jobs:
           echo "tag $TAG exists: $exists"
           if [ "$exists" = "unknown" ]; then echo "could not check tag $TAG, not publishing"; exit 1; fi
           if [ "$exists" = "yes" ]; then echo "Release tag already exists: $TAG"; exit 1; fi
-          gh release create "$TAG" "$APK" /tmp/espeak-arz-data.zip --target "$GITHUB_SHA" --title "SoulMind $TAG" --notes "$NOTES"
-          gh release view "$TAG" --json assets --jq '.assets[] | "\(.name) \(.size) \(.url)"'
-
+          echo "creating $TAG at $GITHUB_SHA with $(stat -c%s "$APK") bytes"
+          if gh release create "$TAG" "$APK" /tmp/espeak-arz-data.zip --target "$GITHUB_SHA" --title "SoulMind $TAG" --notes "$NOTES" -R "$GITHUB_REPOSITORY"; then
+            echo "release created"
+          else
+            rc=$?
+            echo "gh release create failed with $rc, retrying through the API"
+            gh api -X POST "repos/$GITHUB_REPOSITORY/releases" -f tag_name="$TAG" -f target_commitish="$GITHUB_SHA" -f name="SoulMind $TAG" -f body="$NOTES" --jq .id
+            gh release upload "$TAG" "$APK" /tmp/espeak-arz-data.zip -R "$GITHUB_REPOSITORY"
+          fi
+          gh release view "$TAG" --json assets --jq '.assets[] | "\(.name) \(.size) \(.url)"' -R "$GITHUB_REPOSITORY"
       - name: Upload the release APK
         uses: actions/upload-artifact@v7
         with:
