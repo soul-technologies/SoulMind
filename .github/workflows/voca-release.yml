@@ -27,7 +27,8 @@ jobs:
     permissions:
       contents: write
     steps:
-      - name: read then write with the same token
+      - uses: actions/checkout@v7
+      - name: read, write a ref, and create a draft release with the same token
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -35,16 +36,22 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v1.4" --jq .ref || echo "READ FAILED"
           echo "create a scratch ref:"
           if gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/permcheck-scratch" -f sha="$GITHUB_SHA" > /tmp/out 2>/tmp/err; then
-            echo "WRITE OK"
+            echo "REF WRITE OK"
             gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/permcheck-scratch" > /dev/null && echo "scratch ref deleted"
           else
-            echo "WRITE FAILED: $(cat /tmp/err)"
+            echo "REF WRITE FAILED: $(cat /tmp/err)"
           fi
-          echo "create a draft release probe:"
-          if gh release create permcheck-probe --draft --target "$GITHUB_SHA" --notes probe > /tmp/rout 2>/tmp/rerr; then
-            echo "RELEASE OK"; gh release delete permcheck-probe --yes > /dev/null && echo "probe release deleted"
+          echo "create a draft release:"
+          if gh release create permcheck-probe --draft --target "$GITHUB_SHA" --notes probe -R "$GITHUB_REPOSITORY" > /tmp/rout 2>/tmp/rerr; then
+            echo "RELEASE OK"; gh release delete permcheck-probe --yes -R "$GITHUB_REPOSITORY" > /dev/null && echo "probe release deleted"
           else
             echo "RELEASE FAILED: $(cat /tmp/rerr)"
+          fi
+          echo "create and delete a tag the way the release step does:"
+          if gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/permcheck-probe-tag" -f sha="$GITHUB_SHA" > /dev/null 2>/tmp/e2; then
+            echo "TAG OK"; gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/permcheck-probe-tag" > /dev/null && echo "tag deleted"
+          else
+            echo "TAG FAILED: $(cat /tmp/e2)"
           fi
   release:
     if: github.event_name == 'workflow_dispatch'
