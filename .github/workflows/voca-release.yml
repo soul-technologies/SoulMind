@@ -21,12 +21,9 @@ permissions:
 
 jobs:
   release:
-    # Declared on the job as well as the workflow: this is the form proven to give the
-    # token write while the repository default stays read-only.
     permissions:
       contents: write
     runs-on: ubuntu-latest
-    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v7
       - name: Can this job write
