@@ -198,6 +198,13 @@ jobs:
       - name: Build the debug app and its test APK
         run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest --no-daemon
 
+      - name: Allow the emulator to use the machine's CPU virtualisation
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm || true
+
       - name: Prove it on an Android 10 emulator
         uses: ReactiveCircus/android-emulator-runner@v2
         with:
