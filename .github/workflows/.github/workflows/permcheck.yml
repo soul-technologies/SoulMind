@@ -1,0 +1,35 @@
+name: permcheck
+
+# Temporary probe: does a workflow that declares contents: write actually get write
+# while the repository default is read-only? Deleted right after the answer.
+
+on:
+  push:
+    branches: [voca-on-device]
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: read then write with the same token
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "read a ref:"
+          gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v1.4" --jq .ref || echo "READ FAILED"
+          echo "create a scratch ref:"
+          if gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/permcheck-scratch" -f sha="$GITHUB_SHA" > /tmp/out 2>/tmp/err; then
+            echo "WRITE OK"
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/permcheck-scratch" > /dev/null && echo "scratch ref deleted"
+          else
+            echo "WRITE FAILED: $(cat /tmp/err)"
+          fi
+          echo "create a draft release probe:"
+          if gh release create permcheck-probe --draft --target "$GITHUB_SHA" --notes probe > /tmp/rout 2>/tmp/rerr; then
+            echo "RELEASE OK"; gh release delete permcheck-probe --yes > /dev/null && echo "probe release deleted"
+          else
+            echo "RELEASE FAILED: $(cat /tmp/rerr)"
+          fi
