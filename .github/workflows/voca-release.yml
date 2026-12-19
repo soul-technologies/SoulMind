@@ -13,8 +13,6 @@ name: Release APK (branch, voice)
 on:
   # Manual only: a push must never re-publish a tag whose bytes someone may already have.
   workflow_dispatch: {}
-  push:
-    branches: [voca-on-device]
 
 permissions:
   contents: write
