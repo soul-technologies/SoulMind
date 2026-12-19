@@ -31,20 +31,18 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          dd if=/dev/zero of=/tmp/small.bin bs=1M count=1 status=none
+          dd if=/dev/zero of=/tmp/big.bin bs=1M count=130 status=none
           try() {
             name="$1"; shift
             if out=$("$@" 2>&1); then echo "OK  $name"; gh release delete "$name" --yes -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || true; else echo "ERR $name :: $out"; fi
           }
-          try v1.5-diag        gh release create v1.5-diag --target "$GITHUB_SHA" --title t --notes n -R "$GITHUB_REPOSITORY"
-          try diag-plain       gh release create diag-plain --target "$GITHUB_SHA" --title t --notes n -R "$GITHUB_REPOSITORY"
-          try v1.5-diag-draft  gh release create v1.5-diag-draft --draft --target "$GITHUB_SHA" --title t --notes n -R "$GITHUB_REPOSITORY"
-          echo "raw create response:"
-          gh api -X POST "repos/$GITHUB_REPOSITORY/releases" -f tag_name=v1.5-diag-raw -f name=v1.5-diag-raw -f draft=true --include 2>&1 | head -20 || true
-          gh release delete v1.5-diag-raw --yes -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || true
+          try diag-small-asset gh release create diag-small-asset /tmp/small.bin --target "$GITHUB_SHA" --title t --notes n -R "$GITHUB_REPOSITORY"
+          try diag-big-asset   gh release create diag-big-asset /tmp/big.bin /tmp/small.bin --target "$GITHUB_SHA" --title t --notes n -R "$GITHUB_REPOSITORY"
+          try diag-two-assets  gh release create diag-two-assets /tmp/small.bin /tmp/big.bin --target "$GITHUB_SHA" --title t --notes n -R "$GITHUB_REPOSITORY"
   release:
-    # Declared on the job, not only on the workflow: with the repository default set to
-    # read-only, this is the form that actually gives the token write (proven by a probe run
-    # that created and deleted a draft release with it).
+  release:
+    if: github.event_name == 'workflow_dispatch'
     permissions:
       contents: write
     runs-on: ubuntu-latest
