@@ -20,19 +20,7 @@ permissions:
   contents: write
 
 jobs:
-  diag:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v7
-      - name: same probe in a second job
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          echo "diag repo permission: $(gh api "repos/$GITHUB_REPOSITORY" --jq '.permissions' || echo none)"
-          if out=$(gh release create diag-shape --target "$GITHUB_SHA" --title t --notes n -R "$GITHUB_REPOSITORY" 2>&1); then echo "diag CREATE OK"; gh release delete diag-shape --yes -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || true; else echo "diag CREATE ERR :: $out"; fi
-  publish:
+  build:
     permissions:
       contents: write
     runs-on: ubuntu-latest
@@ -175,40 +163,6 @@ jobs:
       # One release, two assets: the signed APK and the data archive the app downloads at first run.
       # The tag is what "releases/latest/download" resolves against, so it must be the newest
       # non-prerelease release in this repository.
-      - name: Publish the release
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          set -e
-          VER=$(grep -o 'versionName = "[^"]*"' app/build.gradle.kts | head -1 | cut -d'"' -f2)
-          TAG="v$VER"
-          APK=app/build/outputs/apk/release/app-release.apk
-          NOTES="SoulMind $VER. On-device voice with the Cairene eSpeak voice, plus two fixes: a greeting typed on its own now takes the light path instead of a full tool-laden request, and the updater reads the archive signature correctly on Android 10 so a correctly signed update is not refused. Installs over 1.4 as an ordinary update. The voice files download on first use."
-          # Never rewrite an existing tag or asset: this step fails instead. A network
-          # error must never be read as "tag missing".
-          exists=unknown
-          for i in 1 2 3 4 5; do
-            if out=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" 2>&1); then exists=yes; break; fi
-            case "$out" in
-              *"Not Found"*|*404*) exists=no; break ;;
-            esac
-            echo "tag check attempt $i could not reach GitHub: $out"
-            sleep 10
-          done
-          echo "tag $TAG exists: $exists"
-          if [ "$exists" = "unknown" ]; then echo "could not check tag $TAG, not publishing"; exit 1; fi
-          if [ "$exists" = "yes" ]; then echo "Release tag already exists: $TAG"; exit 1; fi
-          echo "creating $TAG at $GITHUB_SHA with $(stat -c%s "$APK") bytes"
-          if gh release create "$TAG" "$APK" /tmp/espeak-arz-data.zip --target "$GITHUB_SHA" --title "SoulMind $TAG" --notes "$NOTES" -R "$GITHUB_REPOSITORY"; then
-            echo "release created"
-          else
-            rc=$?
-            echo "gh release create failed with $rc, retrying through the API"
-            gh api -X POST "repos/$GITHUB_REPOSITORY/releases" -f tag_name="$TAG" -f target_commitish="$GITHUB_SHA" -f name="SoulMind $TAG" -f body="$NOTES" --jq .id
-            gh release upload "$TAG" "$APK" /tmp/espeak-arz-data.zip -R "$GITHUB_REPOSITORY"
-          fi
-          gh release view "$TAG" --json assets --jq '.assets[] | "\(.name) \(.size) \(.url)"' -R "$GITHUB_REPOSITORY"
       - name: Upload the release APK
         uses: actions/upload-artifact@v7
         with:
@@ -222,3 +176,50 @@ jobs:
           name: espeak-arz-data
           path: /tmp/espeak-arz-data.zip
           retention-days: 30
+
+  publish:
+    needs: build
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Fetch the built APK and archive
+        uses: actions/download-artifact@v7
+        with:
+          name: SoulMind-release-apk-voice
+          path: /tmp/rel
+      - uses: actions/download-artifact@v7
+        with:
+          name: espeak-arz-data
+          path: /tmp/rel
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -e
+          ls -l /tmp/rel
+          VER=$(grep -o 'versionName = "[^"]*"' app/build.gradle.kts | head -1 | cut -d'"' -f2)
+          TAG="v$VER"
+          APK=$(ls /tmp/rel/*.apk | head -1)
+          NOTES="SoulMind $VER. On-device voice with the Cairene eSpeak voice, plus two fixes: a greeting typed on its own now takes the light path instead of a full tool-laden request, and the updater reads the archive signature correctly on Android 10 so a correctly signed update is not refused. Installs over 1.4 as an ordinary update. The voice files download on first use."
+          echo "apk $APK $(stat -c%s "$APK") bytes sha256 $(sha256sum "$APK" | cut -d' ' -f1)"
+          exists=unknown
+          for i in 1 2 3 4 5; do
+            if out=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" 2>&1); then exists=yes; break; fi
+            case "$out" in
+              *"Not Found"*|*404*) exists=no; break ;;
+            esac
+            echo "tag check attempt $i could not reach GitHub: $out"
+            sleep 10
+          done
+          echo "tag $TAG exists: $exists"
+          if [ "$exists" = "unknown" ]; then echo "could not check tag $TAG, not publishing"; exit 1; fi
+          if [ "$exists" = "yes" ]; then echo "Release tag already exists: $TAG"; exit 1; fi
+          if ! gh release create "$TAG" "$APK" /tmp/rel/espeak-arz-data.zip --target "$GITHUB_SHA" --title "SoulMind $TAG" --notes "$NOTES" -R "$GITHUB_REPOSITORY"; then
+            echo "gh release create failed, retrying through the API"
+            gh api -X POST "repos/$GITHUB_REPOSITORY/releases" -f tag_name="$TAG" -f target_commitish="$GITHUB_SHA" -f name="SoulMind $TAG" -f body="$NOTES" --jq .id
+            gh release upload "$TAG" "$APK" /tmp/rel/espeak-arz-data.zip -R "$GITHUB_REPOSITORY"
+          fi
+          gh release view "$TAG" --json assets --jq '.assets[] | "\(.name) \(.size) \(.url)"' -R "$GITHUB_REPOSITORY"
