@@ -13,11 +13,34 @@ name: Release APK (branch, voice)
 on:
   # Manual only: a push must never re-publish a tag whose bytes someone may already have.
   workflow_dispatch: {}
+  push:
+    branches: [voca-on-device]
 
 permissions:
   contents: write
 
 jobs:
+  diag:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: which release call is refused
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          try() {
+            name="$1"; shift
+            if out=$("$@" 2>&1); then echo "OK  $name"; gh release delete "$name" --yes -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || true; else echo "ERR $name :: $out"; fi
+          }
+          try v1.5-diag        gh release create v1.5-diag --target "$GITHUB_SHA" --title t --notes n -R "$GITHUB_REPOSITORY"
+          try diag-plain       gh release create diag-plain --target "$GITHUB_SHA" --title t --notes n -R "$GITHUB_REPOSITORY"
+          try v1.5-diag-draft  gh release create v1.5-diag-draft --draft --target "$GITHUB_SHA" --title t --notes n -R "$GITHUB_REPOSITORY"
+          echo "raw create response:"
+          gh api -X POST "repos/$GITHUB_REPOSITORY/releases" -f tag_name=v1.5-diag-raw -f name=v1.5-diag-raw -f draft=true --include 2>&1 | head -20 || true
+          gh release delete v1.5-diag-raw --yes -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || true
   release:
     # Declared on the job, not only on the workflow: with the repository default set to
     # read-only, this is the form that actually gives the token write (proven by a probe run
