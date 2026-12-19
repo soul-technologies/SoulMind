@@ -5,4 +5,6 @@
     <string name="app_control_off">مقفول. دوس تشغله من إعدادات إمكانية الوصول في النظام.</string>
     <string name="app_control_body">دي خدمة إمكانية الوصول بتاعة أندرويد. بتخلي الوكيل يقرا اللي على الشاشة ويتصرف: يدوس زرار، يكتب في خانة، يعمل سكرول، يرجع. مش بيتصرف غير لما تطلب منه حاجة، وتقدر تقفله من هنا أو من إعدادات النظام في أي وقت.</string>
     <string name="app_control_service_description">بيخلي سول مايند يقرا الشاشة ويتصرف فيها لما تطلب منه يعمل حاجة في تطبيق تاني.</string>
+    <string name="app_control_stop">■ إيقاف</string>
+    <string name="app_control_stopped">وقفت. مفيش حاجة تانية اتعملت.</string>
 </resources>

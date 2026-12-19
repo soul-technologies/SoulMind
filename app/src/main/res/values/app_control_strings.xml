@@ -5,4 +5,6 @@
     <string name="app_control_off">Off. Tap to turn it on in the system accessibility settings.</string>
     <string name="app_control_body">This is Android\'s accessibility service. It lets the agent read what is on the screen and act on it: tap a button, type in a field, scroll, go back. It only acts when you ask it to do something, and you can turn it off here or in system settings at any time.</string>
     <string name="app_control_service_description">Lets SoulMind read the screen and act on it when you ask it to do something in another app.</string>
+    <string name="app_control_stop">■ Stop</string>
+    <string name="app_control_stopped">Stopped. Nothing else was done.</string>
 </resources>

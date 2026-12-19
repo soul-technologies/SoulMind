@@ -230,6 +230,7 @@ jobs:
             sleep 5
             adb shell dumpsys accessibility | grep -i "$PKG" | head -5 | tee evidence/2-accessibility-enabled.txt
             run_test "com.androidharness.app.agent.AgentProofDeviceTest#readsTapsAndTypesInsideAnotherApp" evidence/2-app-control-acts.txt
+            run_test "com.androidharness.app.agent.AgentProofDeviceTest#theStopControlEndsItAndSaysSo" evidence/2b-app-control-stop.txt
             # 3. A reminder scheduled, then the app process killed outright.
             adb root || true
             sleep 4

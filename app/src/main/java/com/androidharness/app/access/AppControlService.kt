@@ -5,7 +5,16 @@ import android.accessibilityservice.GestureDescription
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
 import android.graphics.Path
+import android.graphics.PixelFormat
+import android.os.Handler
+import android.os.Looper
+import android.view.Gravity
+import android.view.View
+import android.view.WindowManager
+import android.widget.LinearLayout
+import android.widget.TextView
 import android.graphics.Rect
 import android.os.Bundle
 import android.provider.Settings
@@ -57,6 +66,8 @@ class AppControlService : AccessibilityService() {
     override fun onInterrupt() {}
 
     override fun onUnbind(intent: Intent?): Boolean {
+        hideStop()
+        stoppedAt = 0
         instance = null
         lastRead = emptyList()
         return super.onUnbind(intent)
@@ -191,7 +202,84 @@ class AppControlService : AccessibilityService() {
         emptyList()
     }
 
+    // ---------------------------------------------------------------- the stop control
+
+    /**
+     * The stop square. It is on screen for as long as the hands are working, and one tap ends the
+     * whole thing: every later action refuses until he turns app control off and on again, or five
+     * minutes pass. A thing that taps his screen has to have something he can press.
+     */
+    @Volatile
+    private var stoppedAt: Long = 0
+
+    @Volatile
+    private var stopShownAt: Long = 0
+
+    private var stopView: View? = null
+    private val handler = Handler(Looper.getMainLooper())
+
+    /** True while he has stopped app control; it clears by itself after five minutes. */
+    fun isStopped(): Boolean = stoppedAt > 0 && System.currentTimeMillis() - stoppedAt < STOP_HOLD_MS
+
+    /** Called by every tool before it reads or acts, so the square is there while it works. */
+    fun beginAction() {
+        if (isStopped()) return
+        stopShownAt = System.currentTimeMillis()
+        if (stopView != null) return
+        val manager = getSystemService(WindowManager::class.java) ?: return
+        val label = TextView(this).apply {
+            text = getString(R.string.app_control_stop)
+            setTextColor(Color.WHITE)
+            textSize = 15f
+            setPadding(28, 18, 28, 18)
+            setBackgroundColor(Color.parseColor("#C62828"))
+            setOnClickListener { stop() }
+        }
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            addView(label)
+        }
+        val params = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            PixelFormat.TRANSLUCENT,
+        ).apply {
+            gravity = Gravity.TOP or Gravity.START
+            x = 24
+            y = 160
+        }
+        try {
+            manager.addView(box, params)
+            stopView = box
+        } catch (_: Throwable) {
+            stopView = null
+        }
+        handler.removeCallbacksAndMessages(null)
+        handler.postDelayed({ hideStop() }, STOP_VISIBLE_MS)
+    }
+
+    /** He pressed stop: nothing else happens, and he is told so in his own words. */
+    fun stop() {
+        stoppedAt = System.currentTimeMillis()
+        hideStop()
+        android.widget.Toast.makeText(this, getString(R.string.app_control_stopped), android.widget.Toast.LENGTH_SHORT).show()
+    }
+
+    private fun hideStop() {
+        val view = stopView ?: return
+        stopView = null
+        runCatching { getSystemService(WindowManager::class.java)?.removeView(view) }
+    }
+
+    /** The sentence a tool answers with after a stop. */
+    fun stoppedMessage(): String = "The user pressed stop. Nothing else was done. Ask before acting again."
+
     companion object {
+        private const val STOP_VISIBLE_MS = 90_000L
+        private const val STOP_HOLD_MS = 5 * 60_000L
+
         @Volatile
         var instance: AppControlService? = null
             private set

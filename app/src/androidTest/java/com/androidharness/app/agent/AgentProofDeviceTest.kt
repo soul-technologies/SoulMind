@@ -6,6 +6,10 @@ import android.provider.Settings
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.androidharness.app.access.AppControlService
+import com.androidharness.app.tools.AppControlTools
+import com.androidharness.app.tools.ToolContext
+import com.androidharness.app.workspace.FileFs
+import kotlinx.serialization.json.buildJsonObject
 import com.androidharness.app.data.MemoryCategory
 import com.androidharness.app.data.MemoryScope
 import com.androidharness.app.reminders.Reminder
@@ -121,6 +125,27 @@ class AgentProofDeviceTest {
             )
         }
         service.back()
+    }
+
+    /** The stop square: visible while acting, one tap ends it, and every later action refuses. */
+    @Test
+    fun theStopControlEndsItAndSaysSo() = runBlocking {
+        val service = AppControlService.instance ?: throw AssertionError("app control is not on")
+        context.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        delay(1500)
+        service.beginAction()
+        delay(1200)
+        screenshot("proof-app-control-stop-visible")
+        assertFalse("a stop square is showing before anything acted", service.isStopped())
+        service.stop()
+        delay(600)
+        assertTrue("pressing stop did not stop app control", service.isStopped())
+        val read = AppControlTools.all().first { it.name == "screen_read" }
+        val result = read.execute(buildJsonObject { }, ToolContext(FileFs(context.cacheDir)))
+        assertFalse("a tool still ran after stop", result.ok)
+        assertTrue("the refusal does not say the user stopped: ${result.output}", result.output.contains("stop", ignoreCase = true))
+        screenshot("proof-app-control-stopped")
+        File(context.filesDir, "proof-stop.txt").writeText("stopped=${service.isStopped()}\nrefusal=${result.output}")
     }
 
     // ---------------------------------------------------------------- reminders

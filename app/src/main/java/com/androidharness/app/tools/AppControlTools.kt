@@ -22,6 +22,14 @@ object AppControlTools {
 
     private fun service(): AppControlService? = AppControlService.instance
 
+    /** The hands only move while he has not pressed stop. */
+    private fun ready(): Pair<AppControlService?, ToolResult?> {
+        val s = AppControlService.instance ?: return null to ToolResult(false, off())
+        if (s.isStopped()) return null to ToolResult(false, s.stoppedMessage())
+        s.beginAction()
+        return s to null
+    }
+
     /** True when the service is connected right now, not merely switched on. */
     fun connected(): Boolean = service() != null
 
@@ -51,7 +59,8 @@ object AppControlTools {
         override fun isAvailable(ctx: ToolContext): Boolean = connected()
 
         override suspend fun execute(args: JsonObject, ctx: ToolContext): ToolResult {
-            val s = service() ?: return ToolResult(false, off())
+            val (s, refused) = ready()
+            if (s == null) return refused!!
             val limit = args["limit"]?.jsonPrimitive?.intOrNull ?: 200
             val rows = s.read(limit.coerceIn(20, 400))
             if (rows.isEmpty()) return ToolResult(false, "The screen is empty or the app does not expose its content.")
@@ -82,7 +91,8 @@ object AppControlTools {
         override fun isAvailable(ctx: ToolContext): Boolean = connected()
 
         override suspend fun execute(args: JsonObject, ctx: ToolContext): ToolResult {
-            val s = service() ?: return ToolResult(false, off())
+            val (s, refused) = ready()
+            if (s == null) return refused!!
             val index = args["index"]?.jsonPrimitive?.intOrNull
             val text = args["text"]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
             val row = when {
@@ -117,7 +127,8 @@ object AppControlTools {
         override fun isAvailable(ctx: ToolContext): Boolean = connected()
 
         override suspend fun execute(args: JsonObject, ctx: ToolContext): ToolResult {
-            val s = service() ?: return ToolResult(false, off())
+            val (s, refused) = ready()
+            if (s == null) return refused!!
             val index = args["index"]?.jsonPrimitive?.intOrNull
                 ?: return ToolResult(false, "Give the field index from the last screen_read.")
             val text = args["text"]?.jsonPrimitive?.contentOrNull.orEmpty()
@@ -140,7 +151,8 @@ object AppControlTools {
         override fun isAvailable(ctx: ToolContext): Boolean = connected()
 
         override suspend fun execute(args: JsonObject, ctx: ToolContext): ToolResult {
-            val s = service() ?: return ToolResult(false, off())
+            val (s, refused) = ready()
+            if (s == null) return refused!!
             val forward = args["forward"]?.jsonPrimitive?.booleanOrNull ?: true
             val err = s.scroll(forward)
             return if (err == null) ToolResult(true, if (forward) "Scrolled down." else "Scrolled up.")
@@ -162,7 +174,8 @@ object AppControlTools {
         override fun isAvailable(ctx: ToolContext): Boolean = connected()
 
         override suspend fun execute(args: JsonObject, ctx: ToolContext): ToolResult {
-            val s = service() ?: return ToolResult(false, off())
+            val (s, refused) = ready()
+            if (s == null) return refused!!
             val home = args["home"]?.jsonPrimitive?.booleanOrNull ?: false
             val err = if (home) s.home() else s.back()
             return if (err == null) ToolResult(true, if (home) "Went home." else "Went back.")
