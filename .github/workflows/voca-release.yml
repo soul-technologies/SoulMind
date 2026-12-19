@@ -41,7 +41,6 @@ jobs:
           try diag-big-asset   gh release create diag-big-asset /tmp/big.bin /tmp/small.bin --target "$GITHUB_SHA" --title t --notes n -R "$GITHUB_REPOSITORY"
           try diag-two-assets  gh release create diag-two-assets /tmp/small.bin /tmp/big.bin --target "$GITHUB_SHA" --title t --notes n -R "$GITHUB_REPOSITORY"
   release:
-  release:
     if: github.event_name == 'workflow_dispatch'
     permissions:
       contents: write
