@@ -1,0 +1,115 @@
+#!/usr/bin/env bash
+# The proof run: everything v1.6 claims, exercised on the emulator the caller started.
+# The emulator runner executes each line of its `script:` in a separate shell, so this lives in a
+# file and is run as one script; that is the only way the variables survive.
+#
+# Usage: bash scripts/emulator-proof.sh [apk] [evidence-dir]
+set -uo pipefail
+
+APK="${1:-app/build/outputs/apk/debug/app-debug.apk}"
+OUT="${2:-evidence}"
+SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+BT=$(ls -d "$SDK"/build-tools/* 2>/dev/null | sort -V | tail -1)
+mkdir -p "$OUT"
+fail=0
+
+echo "build tools: ${BT:-none}" | tee "$OUT/0-package.txt"
+echo "apk: $APK" | tee -a "$OUT/0-package.txt"
+
+adb wait-for-device
+adb install -r "$APK" 2>&1 | tee -a "$OUT/0-package.txt"
+
+PKG=""
+if [ -n "$BT" ] && [ -x "$BT/aapt2" ]; then
+  PKG=$("$BT/aapt2" dump badging "$APK" 2>/dev/null | sed -n "s/^package: name='\([^']*\)'.*/\1/p" | head -1)
+fi
+if [ -z "$PKG" ]; then
+  PKG=$(adb shell pm list packages 2>/dev/null | tr -d '\r' | sed 's/^package://' | grep -i soulmind | grep -v '\.test' | head -1)
+fi
+echo "package: $PKG" | tee -a "$OUT/0-package.txt"
+if [ -z "$PKG" ]; then echo "no package installed, stopping"; exit 1; fi
+
+RUN="$PKG.test/androidx.test.runner.AndroidJUnitRunner"
+adb shell pm list instrumentation | tr -d '\r' | tee "$OUT/instrumentation.txt"
+adb shell am start -n "$PKG/com.androidharness.app.MainActivity" >/dev/null 2>&1 || true
+sleep 6
+
+run_test() {
+  local class="$1" file="$2"
+  adb shell am instrument -w -e class "$class" "$RUN" | tee "$file"
+  if grep -qE "FAILURES!!!|INSTRUMENTATION_FAILED|shortMsg|Process crashed" "$file"; then
+    echo "PROOF FAILED: $class"
+    fail=1
+  fi
+}
+
+# 1. With app control off there are no hands.
+run_test "com.androidharness.app.agent.AgentProofDeviceTest#appControlIsOffUntilHeTurnsItOn" "$OUT/1-app-control-off.txt"
+
+# 2. Turn it on the way the system settings page does, then read, tap and type inside Settings.
+adb shell settings put secure enabled_accessibility_services "$PKG/com.androidharness.app.access.AppControlService"
+adb shell settings put secure accessibility_enabled 1
+sleep 5
+adb shell dumpsys accessibility | grep -i "$PKG" | head -5 | tee "$OUT/2-accessibility-enabled.txt"
+run_test "com.androidharness.app.agent.AgentProofDeviceTest#readsTapsAndTypesInsideAnotherApp" "$OUT/2-app-control-acts.txt"
+run_test "com.androidharness.app.agent.AgentProofDeviceTest#theStopControlEndsItAndSaysSo" "$OUT/2b-app-control-stop.txt"
+
+# 3. A reminder scheduled, then the app process killed outright.
+adb root >/dev/null 2>&1 || true
+sleep 4
+adb wait-for-device
+run_test "com.androidharness.app.agent.AgentProofDeviceTest#schedulesAReminderThatOutlivesTheProcess" "$OUT/3-reminder-scheduled.txt"
+run_test "com.androidharness.app.agent.AgentProofDeviceTest#schedulesAReminderForAfterAReboot" "$OUT/3b-reminder-for-reboot.txt"
+adb shell dumpsys alarm | grep -i "$PKG" | head -20 | tee "$OUT/3c-alarms-set.txt"
+PID=$(adb shell pidof "$PKG" | tr -d '\r')
+echo "pid before kill: $PID" | tee "$OUT/3d-process-killed.txt"
+adb shell kill -9 "$PID" || true
+sleep 5
+echo "pid after kill: $(adb shell pidof "$PKG" | tr -d '\r')" | tee -a "$OUT/3d-process-killed.txt"
+sleep 130
+run_test "com.androidharness.app.agent.AgentProofDeviceTest#theReminderFiredWhileTheAppWasDead" "$OUT/4-reminder-fired-app-dead.txt"
+adb shell cmd statusbar expand-notifications || true
+sleep 3
+adb exec-out screencap -p > "$OUT/4b-reminder-notification.png" || true
+adb shell cmd statusbar collapse || true
+
+# 4. Reboot: the alarm is restored from disk and still fires.
+adb reboot
+adb wait-for-device
+for i in $(seq 1 60); do
+  [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ] && break
+  sleep 5
+done
+sleep 100
+run_test "com.androidharness.app.agent.AgentProofDeviceTest#theReminderFiredAfterAReboot" "$OUT/5-reminder-after-reboot.txt"
+
+# 5. A memory written, the process killed, then read back and deleted in a fresh process.
+run_test "com.androidharness.app.agent.AgentProofDeviceTest#writesAMemoryThatOutlivesTheProcess" "$OUT/6-memory-written.txt"
+adb root >/dev/null 2>&1 || true
+sleep 4
+adb wait-for-device
+PID=$(adb shell pidof "$PKG" | tr -d '\r')
+adb shell kill -9 "$PID" || true
+sleep 4
+echo "pid after kill: $(adb shell pidof "$PKG" | tr -d '\r')" | tee "$OUT/6b-process-killed.txt"
+run_test "com.androidharness.app.agent.AgentProofDeviceTest#readsAndDeletesThatMemoryInAFreshProcess" "$OUT/7-memory-after-kill.txt"
+
+# 6. What he sees: the memory screen and the app control entry.
+adb shell am start -n "$PKG/com.androidharness.app.MainActivity" --es telegram_settings memory >/dev/null 2>&1 || true
+sleep 8
+adb exec-out screencap -p > "$OUT/8-memory-screen.png" || true
+adb shell am start -n "$PKG/com.androidharness.app.MainActivity" --es telegram_settings appcontrol >/dev/null 2>&1 || true
+sleep 8
+adb exec-out screencap -p > "$OUT/9-app-control-entry.png" || true
+
+for f in proof-app-control-read.txt proof-app-control-typed.txt proof-reminder-alarm.txt proof-reminder-notification.txt proof-stop.txt; do
+  adb exec-out run-as "$PKG" cat "files/$f" > "$OUT/$f" 2>/dev/null || true
+done
+for p in proof-app-control-typed.png proof-reminder-fired.png proof-app-control-stop-visible.png; do
+  adb pull "/sdcard/Android/data/$PKG/files/$p" "$OUT/" >/dev/null 2>&1 || true
+done
+adb logcat -d > "$OUT/logcat.txt" || true
+
+ls -l "$OUT"
+if [ "$fail" = "0" ]; then echo "ALL PROOFS PASSED"; else echo "SOME PROOFS FAILED"; fi
+exit "$fail"

@@ -108,7 +108,7 @@ jobs:
         env:
           KS_PASS: ${{ secrets.SOULMIND_KEYSTORE_PASSWORD }}
         run: |
-          ./gradlew :app:assembleRelease --no-daemon --stacktrace \
+          ./gradlew :app:assembleRelease --no-daemon --stacktrace --no-configuration-cache \
             -Pandroid.injected.signing.store.file="$PWD/.signing/soulmind.jks" \
             -Pandroid.injected.signing.store.password="$KS_PASS" \
             -Pandroid.injected.signing.key.alias=soulmind \
@@ -214,90 +214,7 @@ jobs:
           profile: pixel_2
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: |
-            set -x
-            mkdir -p evidence
-            SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
-            BT=$(ls -d "$SDK"/build-tools/* 2>/dev/null | sort -V | tail -1)
-            APK=app/build/outputs/apk/debug/app-debug.apk
-            echo "build tools: $BT" | tee evidence/0-package.txt
-            PKG=$("$BT/aapt2" dump badging "$APK" 2>/dev/null | sed -n "s/^package: name='\([^']*\)'.*/\1/p" | head -1)
-            adb wait-for-device
-            adb install -r "$APK"
-            if [ -z "$PKG" ]; then PKG=$(adb shell pm list packages | tr -d '\r' | sed 's/^package://' | grep -i soulmind | grep -v '\.test' | head -1); fi
-            echo "package: $PKG" | tee -a evidence/0-package.txt
-            test -n "$PKG" || exit 1
-            RUN="$PKG.test/androidx.test.runner.AndroidJUnitRunner"
-            adb shell pm list instrumentation | tr -d '\r' | tee evidence/instrumentation.txt
-            adb shell am start -n "$PKG/com.androidharness.app.MainActivity" >/dev/null 2>&1 || true
-            sleep 6
-            fail=0
-            # 1. With app control off there are no hands.
-            adb shell am instrument -w -e class "com.androidharness.app.agent.AgentProofDeviceTest#appControlIsOffUntilHeTurnsItOn" "$RUN" | tee evidence/1-app-control-off.txt
-            grep -qE "FAILURES!!!|INSTRUMENTATION_FAILED|shortMsg" evidence/1-app-control-off.txt && { echo "PROOF FAILED 1"; fail=1; }
-            # 2. Turn it on the way the system settings page does, then read, tap and type inside Settings.
-            adb shell settings put secure enabled_accessibility_services "$PKG/com.androidharness.app.access.AppControlService"
-            adb shell settings put secure accessibility_enabled 1
-            sleep 5
-            adb shell dumpsys accessibility | grep -i "$PKG" | head -5 | tee evidence/2-accessibility-enabled.txt
-            adb shell am instrument -w -e class "com.androidharness.app.agent.AgentProofDeviceTest#readsTapsAndTypesInsideAnotherApp" "$RUN" | tee evidence/2-app-control-acts.txt
-            grep -qE "FAILURES!!!|INSTRUMENTATION_FAILED|shortMsg" evidence/2-app-control-acts.txt && { echo "PROOF FAILED 2"; fail=1; }
-            adb shell am instrument -w -e class "com.androidharness.app.agent.AgentProofDeviceTest#theStopControlEndsItAndSaysSo" "$RUN" | tee evidence/2b-app-control-stop.txt
-            grep -qE "FAILURES!!!|INSTRUMENTATION_FAILED|shortMsg" evidence/2b-app-control-stop.txt && { echo "PROOF FAILED 2b"; fail=1; }
-            # 3. A reminder scheduled, then the app process killed outright.
-            adb root || true
-            sleep 4
-            adb wait-for-device
-            adb shell am instrument -w -e class "com.androidharness.app.agent.AgentProofDeviceTest#schedulesAReminderThatOutlivesTheProcess" "$RUN" | tee evidence/3-reminder-scheduled.txt
-            grep -qE "FAILURES!!!|INSTRUMENTATION_FAILED|shortMsg" evidence/3-reminder-scheduled.txt && { echo "PROOF FAILED 3"; fail=1; }
-            adb shell am instrument -w -e class "com.androidharness.app.agent.AgentProofDeviceTest#schedulesAReminderForAfterAReboot" "$RUN" | tee evidence/3b-reminder-for-reboot.txt
-            adb shell dumpsys alarm | grep -i "$PKG" | head -20 | tee evidence/3c-alarms-set.txt
-            PID=$(adb shell pidof "$PKG" | tr -d '\r')
-            echo "pid before kill: $PID" | tee evidence/3d-process-killed.txt
-            adb shell kill -9 "$PID" || true
-            sleep 5
-            echo "pid after kill: $(adb shell pidof "$PKG" | tr -d '\r')" | tee -a evidence/3d-process-killed.txt
-            sleep 130
-            adb shell am instrument -w -e class "com.androidharness.app.agent.AgentProofDeviceTest#theReminderFiredWhileTheAppWasDead" "$RUN" | tee evidence/4-reminder-fired-app-dead.txt
-            grep -qE "FAILURES!!!|INSTRUMENTATION_FAILED|shortMsg" evidence/4-reminder-fired-app-dead.txt && { echo "PROOF FAILED 4"; fail=1; }
-            adb shell cmd statusbar expand-notifications || true
-            sleep 3
-            adb exec-out screencap -p > evidence/4b-reminder-notification.png || true
-            adb shell cmd statusbar collapse || true
-            # 4. Reboot: the alarm is restored from disk and still fires.
-            adb reboot
-            adb wait-for-device
-            for i in $(seq 1 60); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ] && break; sleep 5; done
-            sleep 100
-            adb shell am instrument -w -e class "com.androidharness.app.agent.AgentProofDeviceTest#theReminderFiredAfterAReboot" "$RUN" | tee evidence/5-reminder-after-reboot.txt
-            grep -qE "FAILURES!!!|INSTRUMENTATION_FAILED|shortMsg" evidence/5-reminder-after-reboot.txt && { echo "PROOF FAILED 5"; fail=1; }
-            # 5. A memory written, the process killed, then read back and deleted in a fresh process.
-            adb shell am instrument -w -e class "com.androidharness.app.agent.AgentProofDeviceTest#writesAMemoryThatOutlivesTheProcess" "$RUN" | tee evidence/6-memory-written.txt
-            adb root || true
-            sleep 4
-            adb wait-for-device
-            PID=$(adb shell pidof "$PKG" | tr -d '\r')
-            adb shell kill -9 "$PID" || true
-            sleep 4
-            echo "pid after kill: $(adb shell pidof "$PKG" | tr -d '\r')" | tee evidence/6b-process-killed.txt
-            adb shell am instrument -w -e class "com.androidharness.app.agent.AgentProofDeviceTest#readsAndDeletesThatMemoryInAFreshProcess" "$RUN" | tee evidence/7-memory-after-kill.txt
-            grep -qE "FAILURES!!!|INSTRUMENTATION_FAILED|shortMsg" evidence/7-memory-after-kill.txt && { echo "PROOF FAILED 7"; fail=1; }
-            # 6. What he sees: the memory screen and the app control entry.
-            adb shell am start -n "$PKG/com.androidharness.app.MainActivity" --es telegram_settings memory >/dev/null 2>&1 || true
-            sleep 8
-            adb exec-out screencap -p > evidence/8-memory-screen.png || true
-            adb shell am start -n "$PKG/com.androidharness.app.MainActivity" --es telegram_settings appcontrol >/dev/null 2>&1 || true
-            sleep 8
-            adb exec-out screencap -p > evidence/9-app-control-entry.png || true
-            for f in proof-app-control-read.txt proof-app-control-typed.txt proof-reminder-alarm.txt proof-reminder-notification.txt proof-stop.txt; do
-              adb exec-out run-as "$PKG" cat "files/$f" > "evidence/$f" 2>/dev/null || true
-            done
-            adb pull "/sdcard/Android/data/$PKG/files/proof-app-control-typed.png" evidence/ >/dev/null 2>&1 || true
-            adb pull "/sdcard/Android/data/$PKG/files/proof-reminder-fired.png" evidence/ >/dev/null 2>&1 || true
-            adb pull "/sdcard/Android/data/$PKG/files/proof-app-control-stop-visible.png" evidence/ >/dev/null 2>&1 || true
-            adb logcat -d > evidence/logcat.txt || true
-            ls -l evidence
-            test "$fail" = "0"
+          script: bash scripts/emulator-proof.sh app/build/outputs/apk/debug/app-debug.apk evidence
 
       - name: Upload the emulator evidence
         if: always()
