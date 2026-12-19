@@ -8,6 +8,7 @@ set -uo pipefail
 
 APK="${1:-app/build/outputs/apk/debug/app-debug.apk}"
 OUT="${2:-evidence}"
+TEST_APK="${TEST_APK:-app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk}"
 SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
 BT=$(ls -d "$SDK"/build-tools/* 2>/dev/null | sort -V | tail -1)
 mkdir -p "$OUT"
@@ -18,6 +19,9 @@ echo "apk: $APK" | tee -a "$OUT/0-package.txt"
 
 adb wait-for-device
 adb install -r "$APK" 2>&1 | tee -a "$OUT/0-package.txt"
+# The instrumented tests live in their own APK; without it every am instrument call below
+# answers "Unable to find instrumentation info" and proves nothing.
+adb install -r "$TEST_APK" 2>&1 | tee -a "$OUT/0-package.txt"
 
 PKG=""
 if [ -n "$BT" ] && [ -x "$BT/aapt2" ]; then
@@ -37,6 +41,12 @@ sleep 6
 run_test() {
   local class="$1" file="$2"
   adb shell am instrument -w -e class "$class" "$RUN" | tee "$file"
+  # A proof only counts when the runner says the test passed. A missing runner, a crashed
+  # process or an empty output is a failure, not a pass.
+  if ! grep -q "^OK (" "$file"; then
+    echo "PROOF FAILED (no passing result): $class"
+    fail=1
+  fi
   if grep -qE "FAILURES!!!|INSTRUMENTATION_FAILED|shortMsg|Process crashed" "$file"; then
     echo "PROOF FAILED: $class"
     fail=1
