@@ -173,7 +173,7 @@ jobs:
   # a reminder that outlives the app being killed and a reboot, a memory that outlives the process,
   # and app control that taps and types inside another app once the user turns it on.
   emulator:
-    needs: build
+    # Independent of the release build: it builds the debug app itself, so it can start at once.
     runs-on: ubuntu-latest
     timeout-minutes: 75
     steps:
