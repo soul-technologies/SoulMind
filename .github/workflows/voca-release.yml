@@ -217,14 +217,17 @@ jobs:
           script: |
             set -x
             mkdir -p evidence
-            BT=$(ls -d "$ANDROID_HOME"/build-tools/* 2>/dev/null | sort -V | tail -1)
+            SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+            BT=$(ls -d "$SDK"/build-tools/* 2>/dev/null | sort -V | tail -1)
             APK=app/build/outputs/apk/debug/app-debug.apk
+            echo "build tools: $BT" | tee evidence/0-package.txt
             PKG=$("$BT/aapt2" dump badging "$APK" 2>/dev/null | sed -n "s/^package: name='\([^']*\)'.*/\1/p" | head -1)
-            echo "package: $PKG" | tee evidence/0-package.txt
-            test -n "$PKG" || exit 1
-            RUN="$PKG.test/androidx.test.runner.AndroidJUnitRunner"
             adb wait-for-device
             adb install -r "$APK"
+            if [ -z "$PKG" ]; then PKG=$(adb shell pm list packages | tr -d '\r' | sed 's/^package://' | grep -i soulmind | grep -v '\.test' | head -1); fi
+            echo "package: $PKG" | tee -a evidence/0-package.txt
+            test -n "$PKG" || exit 1
+            RUN="$PKG.test/androidx.test.runner.AndroidJUnitRunner"
             adb shell pm list instrumentation | tr -d '\r' | tee evidence/instrumentation.txt
             adb shell am start -n "$PKG/com.androidharness.app.MainActivity" >/dev/null 2>&1 || true
             sleep 6
