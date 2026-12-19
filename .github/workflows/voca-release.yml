@@ -1,0 +1,336 @@
+name: Release APK (branch, voice)
+
+# Branch-only copy of the release path, for building the on-device voice into an APK that installs
+# over the v1.0 he is already running: same SoulMind key, versionCode 2, no uninstall.
+#
+# It does NOT replace build-release.yml, which stays untouched on main. When this merges, main's
+# release workflow needs the two eSpeak steps below or the release APK ships without the library.
+#
+# The signing key comes from SOULMIND_KEYSTORE_B64, written to a throwaway folder on the runner and
+# never committed. AGP's injected signing properties sign at build time, so build.gradle.kts needs
+# no signing change.
+
+on:
+  # Manual only: a push must never re-publish a tag whose bytes someone may already have.
+  workflow_dispatch:
+    inputs:
+      proof_only:
+        description: "Build and prove, but do not publish a release"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle (caching)
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Install pinned NDK
+        run: "${ANDROID_HOME:-/usr/local/lib/android/sdk}/cmdline-tools/latest/bin/sdkmanager --install 'ndk;27.2.12479018'"
+
+      - name: Install Vulkan shader compiler
+        run: sudo apt-get update && sudo apt-get install -y glslc
+
+      - name: Fetch the arz espeak-ng fork
+        run: |
+          set -e
+          curl -sSL -o /tmp/arz.tar.gz https://huggingface.co/oddadmix/tiny-voca-neural-egyptian-code-switching/resolve/main/espeak-ng-arz.tar.gz
+          echo "d6d1c6444acd0263b2aebcebf87fe516e3a8708fed012af8607ecb8044e9030f  /tmp/arz.tar.gz" | sha256sum -c -
+          mkdir -p /tmp/arz && tar xzf /tmp/arz.tar.gz -C /tmp/arz
+
+      - name: Build libespeak-ng for arm64 (packaged into the APK)
+        run: |
+          set -e
+          NDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}/ndk/27.2.12479018"
+          cd /tmp/arz
+          cmake -B build-android -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_TOOLCHAIN_FILE="$NDK/build/cmake/android.toolchain.cmake" \
+            -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-29 \
+            -DUSE_LIBPCAUDIO=OFF -DUSE_LIBSONIC=OFF -DUSE_MBROLA=OFF -DUSE_ASYNC=OFF \
+            -DBUILD_SHARED_LIBS=ON \
+            -DCMAKE_SHARED_LINKER_FLAGS="-Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384" \
+            > /tmp/arz-android.log 2>&1
+          cmake --build build-android -j4 >> /tmp/arz-android.log 2>&1
+          mkdir -p "$GITHUB_WORKSPACE/app/src/main/jniLibs/arm64-v8a"
+          cp build-android/src/libespeak-ng/libespeak-ng.so "$GITHUB_WORKSPACE/app/src/main/jniLibs/arm64-v8a/"
+          ls -l "$GITHUB_WORKSPACE/app/src/main/jniLibs/arm64-v8a/"
+
+      - name: Build the eSpeak data archive
+        run: |
+          set -e
+          cd /tmp/arz
+          cmake -B build-host -DCMAKE_BUILD_TYPE=Release -DUSE_LIBPCAUDIO=OFF -DUSE_LIBSONIC=OFF -DUSE_MBROLA=OFF > /tmp/arz-host.log 2>&1
+          cmake --build build-host -j4 >> /tmp/arz-host.log 2>&1
+          rm -rf /tmp/arzdata && mkdir -p /tmp/arzdata/lang/sem
+          cp build-host/espeak-ng-data/arz_dict build-host/espeak-ng-data/phondata \
+             build-host/espeak-ng-data/phonindex build-host/espeak-ng-data/phontab \
+             build-host/espeak-ng-data/intonations /tmp/arzdata/
+          cp build-host/espeak-ng-data/lang/sem/arz /tmp/arzdata/lang/sem/
+          cd /tmp/arzdata && zip -q -r /tmp/espeak-arz-data.zip .
+          ls -l /tmp/espeak-arz-data.zip
+          echo "archive sha256: $(sha256sum /tmp/espeak-arz-data.zip | cut -d' ' -f1)"
+          echo "archive bytes: $(stat -c%s /tmp/espeak-arz-data.zip)"
+
+      # The archive the app already pins by hash. It is built from the same arz source as the
+      # library above, and the copy we publish is the exact one whose sha256 the app checks, so
+      # there is one archive to verify rather than two that look alike.
+      - name: Fetch the pinned eSpeak data archive
+        run: |
+          set -e
+          curl -sSL -o /tmp/espeak-arz-data.zip \
+            https://github.com/soul-technologies/MindApp/releases/download/v0.9.3/espeak-arz-data.zip
+          echo "7e605dc857358eac3b3bc5e1b8b555b703c27a453f773e41d96db8df9279ac5f  /tmp/espeak-arz-data.zip" | sha256sum -c -
+          echo "archive bytes: $(stat -c%s /tmp/espeak-arz-data.zip)"
+
+      - name: Write the signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.SOULMIND_KEYSTORE_B64 }}
+        run: |
+          test -n "$KEYSTORE_B64" || { echo "SOULMIND_KEYSTORE_B64 is not set"; exit 1; }
+          mkdir -p .signing
+          printf '%s' "$KEYSTORE_B64" | base64 -d > .signing/soulmind.jks
+          ls -l .signing/soulmind.jks
+
+      - name: Build the signed release APK
+        env:
+          KS_PASS: ${{ secrets.SOULMIND_KEYSTORE_PASSWORD }}
+        run: |
+          ./gradlew :app:assembleRelease --no-daemon --stacktrace \
+            -Pandroid.injected.signing.store.file="$PWD/.signing/soulmind.jks" \
+            -Pandroid.injected.signing.store.password="$KS_PASS" \
+            -Pandroid.injected.signing.key.alias=soulmind \
+            -Pandroid.injected.signing.key.password="$KS_PASS"
+
+      - name: Verify signature, version and contents
+        run: |
+          set -o pipefail
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          BT=$(ls -d "$SDK"/build-tools/* | sort -V | tail -1)
+          NDKBIN="$SDK/ndk/27.2.12479018/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          READELF="$NDKBIN/llvm-readelf"
+          [ -x "$READELF" ] || READELF=$(command -v readelf || command -v llvm-readelf || echo "$NDKBIN/llvm-readelf")
+          echo "readelf tool: $READELF"
+          APK=app/build/outputs/apk/release/app-release.apk
+          rm -rf /tmp/apkx && mkdir -p /tmp/apkx && cd /tmp/apkx
+          unzip -o -q "$GITHUB_WORKSPACE/$APK" 'lib/*' 'classes*.dex'
+          {
+            echo "## release proof"
+            echo '```'
+            echo "apk_sha256 $(sha256sum "$GITHUB_WORKSPACE/$APK" | cut -d' ' -f1)"
+            echo "apk_bytes $(stat -c%s "$GITHUB_WORKSPACE/$APK")"
+            "$BT/aapt2" dump badging "$GITHUB_WORKSPACE/$APK" 2>/dev/null | grep -E "^package:" | head -1
+            "$BT/apksigner" verify --print-certs "$GITHUB_WORKSPACE/$APK" 2>/dev/null | grep -E "SHA-256 digest|Signer #1 certificate DN" | head -4
+            echo "-- libraries in arm64-v8a"
+            ls lib/arm64-v8a | tr '\n' ' '; echo
+            echo "-- libonnxruntime.so count: $(find lib -name 'libonnxruntime.so' | wc -l)"
+            echo "-- libespeak-ng.so count: $(find lib -name 'libespeak-ng.so' | wc -l)"
+            echo "-- version definitions and needs per .so"
+            for f in $(find lib -name '*.so' | sort); do
+              defs=$("$READELF" -V "$f" 2>/dev/null | sed -n '/Version definition section/,/Version needs section/p' | grep -oE 'Name: VERS_[0-9.]+' | sed 's/Name: //' | sort -u | tr '\n' ',' || true)
+              needs=$("$READELF" -V "$f" 2>/dev/null | sed -n '/Version needs section/,$p' | grep -oE 'Name: VERS_[0-9.]+' | sed 's/Name: //' | sort -u | tr '\n' ',' || true)
+              echo "$f defines=[$defs] needs=[$needs]"
+            done
+            echo "-- 16 KB page alignment (LOAD align) for arm64 libs"
+            for f in lib/arm64-v8a/*.so; do echo "$f $("$READELF" -lW "$f" 2>/dev/null | grep -m1 LOAD | awk '{print $NF}' || true)"; done
+            echo "-- engine present in the dex"
+            echo "VocaEspeak refs: $(strings classes*.dex | grep -c 'data/audio/voca/VocaEspeak')"
+            echo "harness_espeak refs: $(strings classes*.dex | grep -c 'harness_espeak')"
+            echo "onnxruntime java refs: $(strings classes*.dex | grep -c 'ai/onnxruntime')"
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # One release, two assets: the signed APK and the data archive the app downloads at first run.
+      # The tag is what "releases/latest/download" resolves against, so it must be the newest
+      # non-prerelease release in this repository.
+      - name: Upload the release APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: SoulMind-release-apk-voice
+          path: app/build/outputs/apk/release/*.apk
+          retention-days: 30
+
+      - name: Upload the eSpeak data archive
+        uses: actions/upload-artifact@v7
+        with:
+          name: espeak-arz-data
+          path: /tmp/espeak-arz-data.zip
+          retention-days: 30
+
+  # The proof. Everything the increment claims is exercised on a real Android 10 system image:
+  # a reminder that outlives the app being killed and a reboot, a memory that outlives the process,
+  # and app control that taps and types inside another app once the user turns it on.
+  emulator:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle (caching)
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: The plain-word reminder and memory rules, without a phone
+        run: |
+          set -o pipefail
+          mkdir -p evidence
+          ./gradlew :app:testDebugUnitTest --no-daemon --tests '*ChatCommandsTest*' 2>&1 | tee evidence/0-unit-tests.txt
+          cp -r app/build/test-results/testDebugUnitTest evidence/unit-test-results || true
+
+      - name: Build the debug app and its test APK
+        run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest --no-daemon
+
+      - name: Prove it on an Android 10 emulator
+        uses: ReactiveCircus/android-emulator-runner@v2
+        with:
+          api-level: 29
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: |
+            set -x
+            mkdir -p evidence
+            adb install -r app/build/outputs/apk/debug/app-debug.apk
+            PKG=$(adb shell pm list packages | tr -d '\r' | sed 's/^package://' | grep -i soulmind | grep -v '\.test' | head -1)
+            RUN="$PKG.test/androidx.test.runner.AndroidJUnitRunner"
+            echo "package: $PKG"
+            adb shell pm list instrumentation | tr -d '\r' | tee evidence/instrumentation.txt
+            adb shell am start -n "$PKG/com.androidharness.app.MainActivity" >/dev/null 2>&1 || true
+            sleep 6
+            fail=0
+            run_test() {
+              adb shell am instrument -w -e class "$1" "$RUN" | tee "$2"
+              if grep -qE "FAILURES!!!|INSTRUMENTATION_FAILED|shortMsg" "$2"; then echo "PROOF FAILED: $1"; fail=1; fi
+            }
+            # 1. With app control off there are no hands.
+            run_test "com.androidharness.app.agent.AgentProofDeviceTest#appControlIsOffUntilHeTurnsItOn" evidence/1-app-control-off.txt
+            # 2. Turn it on the way the system settings page does, then read, tap and type inside Settings.
+            adb shell settings put secure enabled_accessibility_services "$PKG/com.androidharness.app.access.AppControlService"
+            adb shell settings put secure accessibility_enabled 1
+            sleep 5
+            adb shell dumpsys accessibility | grep -i "$PKG" | head -5 | tee evidence/2-accessibility-enabled.txt
+            run_test "com.androidharness.app.agent.AgentProofDeviceTest#readsTapsAndTypesInsideAnotherApp" evidence/2-app-control-acts.txt
+            # 3. A reminder scheduled, then the app process killed outright.
+            adb root || true
+            sleep 4
+            run_test "com.androidharness.app.agent.AgentProofDeviceTest#schedulesAReminderThatOutlivesTheProcess" evidence/3-reminder-scheduled.txt
+            run_test "com.androidharness.app.agent.AgentProofDeviceTest#schedulesAReminderForAfterAReboot" evidence/3b-reminder-for-reboot.txt
+            adb shell dumpsys alarm | grep -i "$PKG" | head -20 | tee evidence/3c-alarms-set.txt
+            PID=$(adb shell pidof "$PKG" | tr -d '\r')
+            echo "pid before kill: $PID"
+            adb shell kill -9 "$PID" || true
+            sleep 5
+            echo "pid after kill: $(adb shell pidof "$PKG" | tr -d '\r')" | tee evidence/3d-process-killed.txt
+            sleep 130
+            run_test "com.androidharness.app.agent.AgentProofDeviceTest#theReminderFiredWhileTheAppWasDead" evidence/4-reminder-fired-app-dead.txt
+            adb shell cmd statusbar expand-notifications || true
+            sleep 3
+            adb exec-out screencap -p > evidence/4b-reminder-notification.png || true
+            adb shell cmd statusbar collapse || true
+            # 4. Reboot: the alarm is restored from disk and still fires.
+            adb reboot
+            adb wait-for-device
+            for i in $(seq 1 60); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" ] && break; sleep 5; done
+            sleep 100
+            run_test "com.androidharness.app.agent.AgentProofDeviceTest#theReminderFiredAfterAReboot" evidence/5-reminder-after-reboot.txt
+            # 5. A memory written, the process killed, then read back and deleted in a fresh process.
+            adb shell am instrument -w -e class "com.androidharness.app.agent.AgentProofDeviceTest#writesAMemoryThatOutlivesTheProcess" "$RUN" | tee evidence/6-memory-written.txt
+            adb root || true
+            sleep 4
+            PID=$(adb shell pidof "$PKG" | tr -d '\r')
+            adb shell kill -9 "$PID" || true
+            sleep 4
+            echo "pid after kill: $(adb shell pidof "$PKG" | tr -d '\r')" | tee evidence/6b-process-killed.txt
+            run_test "com.androidharness.app.agent.AgentProofDeviceTest#readsAndDeletesThatMemoryInAFreshProcess" evidence/7-memory-after-kill.txt
+            # 6. What he sees: the memory screen and the app control entry, opened the way a link would.
+            adb shell am start -n "$PKG/com.androidharness.app.MainActivity" --es telegram_settings memory >/dev/null 2>&1 || true
+            sleep 8
+            adb exec-out screencap -p > evidence/8-memory-screen.png || true
+            adb shell am start -n "$PKG/com.androidharness.app.MainActivity" --es telegram_settings appcontrol >/dev/null 2>&1 || true
+            sleep 8
+            adb exec-out screencap -p > evidence/9-app-control-entry.png || true
+            # 7. The app's own notes from inside the run.
+            for f in proof-app-control-read.txt proof-app-control-typed.txt proof-reminder-alarm.txt proof-reminder-notification.txt; do
+              adb exec-out run-as "$PKG" cat "files/$f" > "evidence/$f" 2>/dev/null || true
+            done
+            adb pull "/sdcard/Android/data/$PKG/files/proof-app-control-typed.png" evidence/ >/dev/null 2>&1 || true
+            adb pull "/sdcard/Android/data/$PKG/files/proof-reminder-fired.png" evidence/ >/dev/null 2>&1 || true
+            adb logcat -d > evidence/logcat.txt || true
+            ls -l evidence
+            test "$fail" = "0"
+
+      - name: Upload the emulator evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: emulator-evidence
+          path: evidence
+          retention-days: 30
+
+  publish:
+    needs: [build, emulator]
+    if: ${{ !inputs.proof_only }}
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Fetch the built APK and archive
+        uses: actions/download-artifact@v7
+        with:
+          name: SoulMind-release-apk-voice
+          path: /tmp/rel
+      - uses: actions/download-artifact@v7
+        with:
+          name: espeak-arz-data
+          path: /tmp/rel
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -e
+          ls -l /tmp/rel
+          VER=$(grep -o 'versionName = "[^"]*"' app/build.gradle.kts | head -1 | cut -d'"' -f2)
+          TAG="v$VER"
+          APK=$(ls /tmp/rel/*.apk | head -1)
+          NOTES="SoulMind $VER. The agent does things on the phone now. Reminders and memory work with the on-device model: 'فكرني بعد ساعة' and 'افتكر إن ...' are understood on the phone itself, without a model that can call tools, and they survive the app being closed, killed, and the phone restarting. New: app control, one switch in settings that lets it read the screen and tap and type inside other apps. Nothing happens while that switch is off. Installs over 1.5 as an ordinary update."
+          echo "apk $APK $(stat -c%s "$APK") bytes sha256 $(sha256sum "$APK" | cut -d' ' -f1)"
+          exists=unknown
+          for i in 1 2 3 4 5; do
+            if out=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" 2>&1); then exists=yes; break; fi
+            case "$out" in
+              *"Not Found"*|*404*) exists=no; break ;;
+            esac
+            echo "tag check attempt $i could not reach GitHub: $out"
+            sleep 10
+          done
+          echo "tag $TAG exists: $exists"
+          if [ "$exists" = "unknown" ]; then echo "could not check tag $TAG, not publishing"; exit 1; fi
+          if [ "$exists" = "yes" ]; then echo "Release tag already exists: $TAG"; exit 1; fi
+          if ! gh release create "$TAG" "$APK" /tmp/rel/espeak-arz-data.zip --target "$GITHUB_SHA" --title "SoulMind $TAG" --notes "$NOTES" -R "$GITHUB_REPOSITORY"; then
+            echo "gh release create failed, retrying through the API"
+            gh api -X POST "repos/$GITHUB_REPOSITORY/releases" -f tag_name="$TAG" -f target_commitish="$GITHUB_SHA" -f name="SoulMind $TAG" -f body="$NOTES" --jq .id
+            gh release upload "$TAG" "$APK" /tmp/rel/espeak-arz-data.zip -R "$GITHUB_REPOSITORY"
+          fi
+          gh release view "$TAG" --json assets --jq '.assets[] | "\(.name) \(.size) \(.url)"' -R "$GITHUB_REPOSITORY"
