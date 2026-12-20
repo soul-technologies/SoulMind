@@ -25,6 +25,11 @@ class AppControlProofReceiver : BroadcastReceiver() {
         val out = File(context.filesDir, "proof-${command.ifEmpty { "none" }}.txt")
         val result = runCatching {
             runBlocking {
+                if (command == "stop") {
+                    val live = AppControlService.instance
+                    live?.stop()
+                    return@runBlocking "ok=${live != null}\nservice=${live != null}\nstopped=${live?.isStopped()}\nthe stop square was pressed"
+                }
                 val tools = AppControlTools.all().associateBy { it.name }
                 val ctx = ToolContext(FileFs(context.cacheDir))
                 val tool = when (command) {
@@ -41,10 +46,7 @@ class AppControlProofReceiver : BroadcastReceiver() {
                     intent.getStringExtra("label")?.let { put("text", it) }
                 }
                 val answer = tool.execute(args, ctx)
-                val stop = AppControlService.instance?.let { s ->
-                    if (command == "stop") { s.stop(); "stopped=${s.isStopped()}" } else ""
-                }.orEmpty()
-                "ok=${answer.ok}\nservice=${AppControlService.instance != null}\n$stop\n${answer.output}"
+                "ok=${answer.ok}\nservice=${AppControlService.instance != null}\n${answer.output}"
             }
         }
         val text = result.getOrElse { "error=${it::class.java.simpleName}: ${it.message}" }
