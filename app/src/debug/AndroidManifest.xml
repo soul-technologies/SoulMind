@@ -11,5 +11,13 @@
             android:name="com.androidharness.app.browser.TestHostActivity"
             android:exported="false"
             android:theme="@android:style/Theme.Material.Light.NoActionBar" />
+        <!-- Lets the emulator proof drive the screen tools from a normally running app. -->
+        <receiver
+            android:name="com.androidharness.app.access.AppControlProofReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.soultechnologies.soulmind.PROOF" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>

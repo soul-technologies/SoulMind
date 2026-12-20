@@ -56,13 +56,57 @@ run_test() {
 # 1. With app control off there are no hands.
 run_test "com.androidharness.app.agent.AgentProofDeviceTest#appControlIsOffUntilHeTurnsItOn" "$OUT/1-app-control-off.txt"
 
-# 2. Turn it on the way the system settings page does, then read, tap and type inside Settings.
+# 2. App control on. Android does not hand an accessibility service to a process under
+# instrumentation, so the screen tools are driven here through the debug-only receiver, from a
+# normally running app, exactly as the model would call them.
 adb shell settings put secure enabled_accessibility_services "$PKG/com.androidharness.app.access.AppControlService"
 adb shell settings put secure accessibility_enabled 1
-sleep 5
+sleep 6
 adb shell dumpsys accessibility | grep -i "$PKG" | head -5 | tee "$OUT/2-accessibility-enabled.txt"
-run_test "com.androidharness.app.agent.AgentProofDeviceTest#readsTapsAndTypesInsideAnotherApp" "$OUT/2-app-control-acts.txt"
-run_test "com.androidharness.app.agent.AgentProofDeviceTest#theStopControlEndsItAndSaysSo" "$OUT/2b-app-control-stop.txt"
+adb shell am start -n "$PKG/com.androidharness.app.MainActivity" >/dev/null 2>&1 || true
+sleep 6
+adb shell am start -a android.settings.SETTINGS >/dev/null 2>&1 || true
+sleep 4
+proof() { adb shell am broadcast -a com.soultechnologies.soulmind.PROOF -p "$PKG" "$@" >/dev/null 2>&1; sleep 2; }
+read_proof() { adb exec-out run-as "$PKG" cat "files/proof-$1.txt" 2>/dev/null; }
+
+proof --es cmd read
+read_proof read | tee "$OUT/2-app-control-read.txt"
+grep -q "^ok=true" "$OUT/2-app-control-read.txt" || { echo "PROOF FAILED: reading another app's screen"; fail=1; }
+grep -qi "com.android.settings" "$OUT/2-app-control-read.txt" || { echo "PROOF FAILED: the read did not see Settings"; fail=1; }
+
+FIELD=$(grep -P "\tfield\t" "$OUT/2-app-control-read.txt" | head -1 | cut -f1)
+if [ -z "$FIELD" ]; then
+  SEARCH=$(grep -iE "search|بحث" "$OUT/2-app-control-read.txt" | head -1 | cut -f1)
+  if [ -n "$SEARCH" ]; then
+    proof --es cmd tap --es index "$SEARCH"
+    sleep 2
+    proof --es cmd read
+    read_proof read > "$OUT/2-app-control-read2.txt"
+    FIELD=$(grep -P "\tfield\t" "$OUT/2-app-control-read2.txt" | head -1 | cut -f1)
+  fi
+fi
+if [ -n "$FIELD" ]; then
+  proof --es cmd tap --es index "$FIELD"
+  proof --es cmd type --es index "$FIELD" --es text wifi
+  sleep 2
+  proof --es cmd read
+  read_proof read > "$OUT/2-app-control-typed.txt"
+  adb exec-out screencap -p > "$OUT/2-app-control-typed.png" || true
+  grep -qi "wifi" "$OUT/2-app-control-typed.txt" || { echo "PROOF FAILED: typed text did not reach the field"; fail=1; }
+else
+  echo "PROOF FAILED: no text field found in Settings to type into"; fail=1
+fi
+
+# The stop square: it appears while the tools work, one tap ends it, and every later action refuses.
+proof --es cmd stop
+read_proof stop | tee "$OUT/2b-app-control-stop.txt"
+grep -q "stopped=true" "$OUT/2b-app-control-stop.txt" || { echo "PROOF FAILED: stop did not take"; fail=1; }
+proof --es cmd read
+read_proof read > "$OUT/2b-app-control-after-stop.txt"
+grep -q "^ok=false" "$OUT/2b-app-control-after-stop.txt" || { echo "PROOF FAILED: a tool still ran after stop"; fail=1; }
+grep -qi "stop" "$OUT/2b-app-control-after-stop.txt" || { echo "PROOF FAILED: the refusal does not mention the stop"; fail=1; }
+adb exec-out screencap -p > "$OUT/2c-after-stop.png" || true
 
 # 3. A reminder scheduled, then the app process killed outright.
 adb root >/dev/null 2>&1 || true

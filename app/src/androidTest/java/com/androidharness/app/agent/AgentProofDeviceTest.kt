@@ -92,9 +92,11 @@ class AgentProofDeviceTest {
     }
 
     /**
-     * With app control on: reads the screen of another app, taps inside it, and types into its
-     * search field. The screenshot is the visible state while it acts.
+     * Not runnable from here: Android does not hand an accessibility service to a process under
+     * instrumentation, so this would always find no service. The emulator proof drives the same
+     * tools through the debug-only receiver instead (see scripts/emulator-proof.sh).
      */
+    @org.junit.Ignore("needs a normally running app; proven through the debug receiver instead")
     @Test
     fun readsTapsAndTypesInsideAnotherApp(): Unit = runBlocking {
         // Another app in front first, so the system has a screen to hand the service.
@@ -154,7 +156,8 @@ class AgentProofDeviceTest {
         service.back()
     }
 
-    /** The stop square: visible while acting, one tap ends it, and every later action refuses. */
+    /** Same reason as above: the stop square is proven through the debug receiver. */
+    @org.junit.Ignore("needs a normally running app; proven through the debug receiver instead")
     @Test
     fun theStopControlEndsItAndSaysSo(): Unit = runBlocking {
         // Another app in front first, so the system has a screen to hand the service.
