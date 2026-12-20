@@ -51,6 +51,25 @@ class AgentProofDeviceTest {
             FileInputStream(descriptor.fileDescriptor).use { it.readBytes().toString(Charsets.UTF_8) }
         }
 
+    /**
+     * The accessibility service, connected. Starting an instrumented run replaces the app process,
+     * which drops the service connection, so the test asks the system to bind it again and waits.
+     */
+    private suspend fun awaitService(): AppControlService {
+        AppControlService.instance?.let { return it }
+        val component = AppControlService.component(context).flattenToString()
+        shell("settings put secure enabled_accessibility_services $component")
+        shell("settings put secure accessibility_enabled 1")
+        repeat(40) {
+            AppControlService.instance?.let { return it }
+            delay(500)
+        }
+        throw AssertionError(
+            "app control never connected; enabled=${AppControlService.isEnabled(context)} " +
+                "settings=${shell("settings get secure enabled_accessibility_services").trim()}",
+        )
+    }
+
     private fun screenshot(name: String) {
         val bitmap: Bitmap = instrumentation.uiAutomation.takeScreenshot() ?: return
         val dir = context.getExternalFilesDir(null) ?: context.filesDir
@@ -72,7 +91,7 @@ class AgentProofDeviceTest {
      */
     @Test
     fun readsTapsAndTypesInsideAnotherApp(): Unit = runBlocking {
-        val service = AppControlService.instance ?: throw AssertionError("app control is not on, so there are no hands")
+        val service = awaitService()
         context.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         var rows = emptyList<AppControlService.Row>()
         for (attempt in 0 until 20) {
@@ -130,7 +149,7 @@ class AgentProofDeviceTest {
     /** The stop square: visible while acting, one tap ends it, and every later action refuses. */
     @Test
     fun theStopControlEndsItAndSaysSo(): Unit = runBlocking {
-        val service = AppControlService.instance ?: throw AssertionError("app control is not on")
+        val service = awaitService()
         context.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         delay(1500)
         service.beginAction()
