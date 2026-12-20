@@ -71,7 +71,7 @@ class AgentProofDeviceTest {
      * search field. The screenshot is the visible state while it acts.
      */
     @Test
-    fun readsTapsAndTypesInsideAnotherApp() = runBlocking {
+    fun readsTapsAndTypesInsideAnotherApp(): Unit = runBlocking {
         val service = AppControlService.instance ?: throw AssertionError("app control is not on, so there are no hands")
         context.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         var rows = emptyList<AppControlService.Row>()
@@ -129,7 +129,7 @@ class AgentProofDeviceTest {
 
     /** The stop square: visible while acting, one tap ends it, and every later action refuses. */
     @Test
-    fun theStopControlEndsItAndSaysSo() = runBlocking {
+    fun theStopControlEndsItAndSaysSo(): Unit = runBlocking {
         val service = AppControlService.instance ?: throw AssertionError("app control is not on")
         context.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         delay(1500)
@@ -152,7 +152,7 @@ class AgentProofDeviceTest {
 
     /** Schedules a reminder two minutes out and leaves its id for the next process to check. */
     @Test
-    fun schedulesAReminderThatOutlivesTheProcess() = runBlocking {
+    fun schedulesAReminderThatOutlivesTheProcess(): Unit = runBlocking {
         val at = LocalDateTime.now().plusSeconds(120).withNano(0).withSecond(0)
         val reminder = Reminder(text = "شرب الماية", localAt = at.toString())
         app.reminders.add(reminder)
@@ -166,7 +166,7 @@ class AgentProofDeviceTest {
 
     /** A second reminder, for the reboot check: it must still fire after the phone restarts. */
     @Test
-    fun schedulesAReminderForAfterAReboot() = runBlocking {
+    fun schedulesAReminderForAfterAReboot(): Unit = runBlocking {
         val at = LocalDateTime.now().plusSeconds(240).withNano(0).withSecond(0)
         val reminder = Reminder(text = "بعد الريستارت", localAt = at.toString())
         app.reminders.add(reminder)
@@ -175,7 +175,7 @@ class AgentProofDeviceTest {
 
     /** Runs in a fresh process after the host killed the app: the alarm still fired. */
     @Test
-    fun theReminderFiredWhileTheAppWasDead() = runBlocking {
+    fun theReminderFiredWhileTheAppWasDead(): Unit = runBlocking {
         val id = proofFile("proof-reminder-id").readText().trim()
         val stored = app.reminders.store.get(id) ?: throw AssertionError("the reminder itself did not survive the process being killed")
         assertNotNull("the reminder never fired: no fired time on it", stored.firedAt)
@@ -192,7 +192,7 @@ class AgentProofDeviceTest {
 
     /** Runs after the emulator rebooted: the reminder was re-armed from disk and then fired. */
     @Test
-    fun theReminderFiredAfterAReboot() = runBlocking {
+    fun theReminderFiredAfterAReboot(): Unit = runBlocking {
         val id = proofFile("proof-reboot-id").readText().trim()
         val stored = app.reminders.store.get(id) ?: throw AssertionError("the reminder did not survive the reboot")
         assertNotNull("the reminder never fired after the reboot", stored.firedAt)
@@ -201,7 +201,7 @@ class AgentProofDeviceTest {
     // ---------------------------------------------------------------- memory
 
     @Test
-    fun writesAMemoryThatOutlivesTheProcess() = runBlocking {
+    fun writesAMemoryThatOutlivesTheProcess(): Unit = runBlocking {
         val result = app.memory.rememberResult(
             text = "بيسكن في حلوان",
             category = MemoryCategory.PROFILE,
@@ -214,7 +214,7 @@ class AgentProofDeviceTest {
 
     /** A fresh process reads the fact back, then deletes it, which is what the memory screen does. */
     @Test
-    fun readsAndDeletesThatMemoryInAFreshProcess() = runBlocking {
+    fun readsAndDeletesThatMemoryInAFreshProcess(): Unit = runBlocking {
         val id = proofFile("proof-memory-id").readText().trim()
         val rows = app.memory.memories.first()
         val kept = rows.firstOrNull { it.id == id } ?: throw AssertionError("the memory did not survive the process being killed")
