@@ -58,11 +58,17 @@ class AgentProofDeviceTest {
     private suspend fun awaitService(): AppControlService {
         AppControlService.instance?.let { return it }
         val component = AppControlService.component(context).flattenToString()
-        shell("settings put secure enabled_accessibility_services $component")
-        shell("settings put secure accessibility_enabled 1")
-        repeat(40) {
-            AppControlService.instance?.let { return it }
-            delay(500)
+        // A real off/on toggle: writing the same values again changes nothing, so the system never
+        // rebinds. Starting an instrumented run force-stops the app, which drops the connection.
+        repeat(3) {
+            shell("settings put secure accessibility_enabled 0")
+            delay(700)
+            shell("settings put secure enabled_accessibility_services $component")
+            shell("settings put secure accessibility_enabled 1")
+            repeat(20) {
+                AppControlService.instance?.let { return it }
+                delay(500)
+            }
         }
         throw AssertionError(
             "app control never connected; enabled=${AppControlService.isEnabled(context)} " +
@@ -91,8 +97,10 @@ class AgentProofDeviceTest {
      */
     @Test
     fun readsTapsAndTypesInsideAnotherApp(): Unit = runBlocking {
-        val service = awaitService()
+        // Another app in front first, so the system has a screen to hand the service.
         context.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        delay(1500)
+        val service = awaitService()
         var rows = emptyList<AppControlService.Row>()
         for (attempt in 0 until 20) {
             delay(500)
@@ -149,8 +157,10 @@ class AgentProofDeviceTest {
     /** The stop square: visible while acting, one tap ends it, and every later action refuses. */
     @Test
     fun theStopControlEndsItAndSaysSo(): Unit = runBlocking {
-        val service = awaitService()
+        // Another app in front first, so the system has a screen to hand the service.
         context.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        delay(1500)
+        val service = awaitService()
         delay(1500)
         service.beginAction()
         delay(1200)
