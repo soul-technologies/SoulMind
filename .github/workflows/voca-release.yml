@@ -192,7 +192,7 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p evidence
-          ./gradlew :app:testDebugUnitTest --no-daemon --tests '*ChatCommandsTest*' 2>&1 | tee evidence/0-unit-tests.txt
+          ./gradlew :app:testDebugUnitTest --no-daemon --tests '*ChatCommandsTest*' --tests '*SensitivePackagesTest*' 2>&1 | tee evidence/0-unit-tests.txt
           cp -r app/build/test-results/testDebugUnitTest evidence/unit-test-results || true
 
       - name: Build the debug app and its test APK
