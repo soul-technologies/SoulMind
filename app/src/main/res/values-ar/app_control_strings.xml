@@ -7,4 +7,6 @@
     <string name="app_control_service_description">بيخلي سول مايند يقرا الشاشة ويتصرف فيها لما تطلب منه يعمل حاجة في تطبيق تاني.</string>
     <string name="app_control_stop">■ إيقاف</string>
     <string name="app_control_stopped">وقفت. مفيش حاجة تانية اتعملت.</string>
+    <string name="app_control_resume">■ استئناف</string>
+    <string name="app_control_resumed">رجع شغال تاني.</string>
 </resources>

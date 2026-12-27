@@ -251,7 +251,7 @@ jobs:
           VER=$(grep -o 'versionName = "[^"]*"' app/build.gradle.kts | head -1 | cut -d'"' -f2)
           TAG="v$VER"
           APK=$(ls /tmp/rel/*.apk | head -1)
-          NOTES="SoulMind $VER. The agent does things on the phone now. Reminders and memory work with the on-device model: 'فكرني بعد ساعة' and 'افتكر إن ...' are understood on the phone itself, without a model that can call tools, and they survive the app being closed, killed, and the phone restarting. New: app control, one switch in settings that lets it read the screen and tap and type inside other apps. Nothing happens while that switch is off. Installs over 1.5 as an ordinary update."
+          NOTES="SoulMind $VER. Privacy and control fixes to the agent parts. App control no longer reads what it must not: password fields come back masked, and banking, password-manager and authenticator apps are refused outright, because a screen read goes to the model. A stop now stays stopped until he lifts it from the square, instead of resuming by itself after five minutes. And a fact he asks to keep is confirmed before it is written, so a sentence he meant as chat does not become a stored memory. Installs over 1.6 as an ordinary update."
           echo "apk $APK $(stat -c%s "$APK") bytes sha256 $(sha256sum "$APK" | cut -d' ' -f1)"
           exists=unknown
           for i in 1 2 3 4 5; do

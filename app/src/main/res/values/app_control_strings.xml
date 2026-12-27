@@ -7,4 +7,6 @@
     <string name="app_control_service_description">Lets SoulMind read the screen and act on it when you ask it to do something in another app.</string>
     <string name="app_control_stop">■ Stop</string>
     <string name="app_control_stopped">Stopped. Nothing else was done.</string>
+    <string name="app_control_resume">■ Resume</string>
+    <string name="app_control_resumed">App control is back on.</string>
 </resources>

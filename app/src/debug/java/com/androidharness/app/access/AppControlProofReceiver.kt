@@ -25,6 +25,11 @@ class AppControlProofReceiver : BroadcastReceiver() {
         val out = File(context.filesDir, "proof-${command.ifEmpty { "none" }}.txt")
         val result = runCatching {
             runBlocking {
+                if (command == "resume") {
+                    val live = AppControlService.instance
+                    live?.resume()
+                    return@runBlocking "ok=${live != null}\nservice=${live != null}\nstopped=${live?.isStopped()}\nthe stop was lifted"
+                }
                 if (command == "stop") {
                     val live = AppControlService.instance
                     live?.stop()

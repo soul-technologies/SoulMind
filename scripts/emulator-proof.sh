@@ -107,6 +107,13 @@ read_proof read > "$OUT/2b-app-control-after-stop.txt"
 grep -q "^ok=false" "$OUT/2b-app-control-after-stop.txt" || { echo "PROOF FAILED: a tool still ran after stop"; fail=1; }
 grep -qi "stop" "$OUT/2b-app-control-after-stop.txt" || { echo "PROOF FAILED: the refusal does not mention the stop"; fail=1; }
 adb exec-out screencap -p > "$OUT/2c-after-stop.png" || true
+# A stop stays stopped until he lifts it; lifting it puts the hands back.
+proof --es cmd resume
+read_proof resume | tee "$OUT/2d-app-control-resumed.txt"
+grep -q "stopped=false" "$OUT/2d-app-control-resumed.txt" || { echo "PROOF FAILED: the stop did not lift"; fail=1; }
+proof --es cmd read
+read_proof read > "$OUT/2e-after-resume.txt"
+grep -q "^ok=true" "$OUT/2e-after-resume.txt" || { echo "PROOF FAILED: the tools did not work again after lifting the stop"; fail=1; }
 
 # 3. A reminder scheduled, then the app process killed outright.
 adb root >/dev/null 2>&1 || true

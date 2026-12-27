@@ -8,6 +8,7 @@ import com.androidharness.app.reminders.ReminderBackend
 import com.androidharness.app.reminders.ReminderRepeat
 import java.time.DayOfWeek
 import java.time.LocalDateTime
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Carries out the plain-word asks that [ChatCommands] understood: a real alarm, or a
@@ -22,6 +23,21 @@ class ChatActions(
 
     suspend fun handle(sessionId: String?, text: String): String? {
         val at = now()
+        // A fact he asked to keep waits for his yes before anything is written. A sentence he
+        // meant as chat must not become a stored memory just because it started with a verb.
+        pending(sessionId)?.let { asked ->
+            when {
+                ChatCommands.isAffirmation(text) -> {
+                    clearPending(sessionId)
+                    return writeMemory(asked, sessionId)
+                }
+                ChatCommands.isNegation(text) -> {
+                    clearPending(sessionId)
+                    return if (asked.arabic) "تمام، مش هحفظها." else "Fine, I won't keep it."
+                }
+                else -> clearPending(sessionId)
+            }
+        }
         ChatCommands.reminder(text, at)?.let { ask ->
             val reminder = Reminder(
                 text = ask.text.take(Reminder.MAX_TEXT),
@@ -37,25 +53,63 @@ class ChatActions(
         ChatCommands.memory(text)?.let { ask ->
             val repo = memory ?: return null
             if (!runCatching { repo.isEnabled(sessionId) }.getOrDefault(false)) return null
-            val saved = runCatching {
-                repo.rememberResult(
-                    text = ask.text,
-                    category = MemoryCategory.FACT,
-                    requestedScope = MemoryScope.GLOBAL,
-                    sessionId = sessionId,
-                )
-            }.getOrNull() ?: return if (ask.arabic)
-                "عندي حاجة قريبة من ده محفوظة بالفعل. تقدر تشوفها أو تعدّلها من الإعدادات ← الذاكرة."
-            else "I already keep something close to that. You can see or edit it in Settings, Memory."
-            return when (saved.action) {
-                MemoryRepository.Action.SAVED -> if (ask.arabic)
-                    "تمام، حفظت: ${ask.text}. تقدر تشوفها أو تمسحها من الإعدادات ← الذاكرة."
-                else "Saved: ${ask.text}. You can see or delete it in Settings, Memory."
-                MemoryRepository.Action.UPDATED -> if (ask.arabic) "حدّثت المعلومة دي عندي." else "Updated what I keep about that."
-                MemoryRepository.Action.UNCHANGED -> if (ask.arabic) "المعلومة دي محفوظة عندي بالفعل." else "I already keep that."
-            }
+            rememberPending(sessionId, ask)
+            return if (ask.arabic) "أحفظ \"${ask.text}\" في ذاكرتي؟ رد بـ أيوه."
+            else "Should I keep \"${ask.text}\"? Say yes."
         }
         return null
+    }
+
+    /** Writes a fact he has just confirmed. */
+    private suspend fun writeMemory(ask: ChatCommands.MemoryAsk, sessionId: String?): String? {
+        val repo = memory ?: return null
+        if (!runCatching { repo.isEnabled(sessionId) }.getOrDefault(false)) return null
+        val saved = runCatching {
+            repo.rememberResult(
+                text = ask.text,
+                category = MemoryCategory.FACT,
+                requestedScope = MemoryScope.GLOBAL,
+                sessionId = sessionId,
+            )
+        }.getOrNull() ?: return if (ask.arabic)
+            "عندي حاجة قريبة من ده محفوظة بالفعل. تقدر تشوفها أو تعدّلها من الإعدادات ← الذاكرة."
+        else "I already keep something close to that. You can see or edit it in Settings, Memory."
+        return when (saved.action) {
+            MemoryRepository.Action.SAVED -> if (ask.arabic)
+                "تمام، حفظت: ${ask.text}. تقدر تشوفها أو تمسحها من الإعدادات ← الذاكرة."
+            else "Saved: ${ask.text}. You can see or delete it in Settings, Memory."
+            MemoryRepository.Action.UPDATED -> if (ask.arabic) "حدّثت المعلومة دي عندي." else "Updated what I keep about that."
+            MemoryRepository.Action.UNCHANGED -> if (ask.arabic) "المعلومة دي محفوظة عندي بالفعل." else "I already keep that."
+        }
+    }
+
+    // ------------------------------------------------------------ the pending yes
+
+    private data class Waiting(val ask: ChatCommands.MemoryAsk, val at: Long)
+
+    private fun pending(sessionId: String?): ChatCommands.MemoryAsk? {
+        val entry = waiting[slot(sessionId)] ?: return null
+        if (System.currentTimeMillis() - entry.at > WAIT_MS) {
+            waiting.remove(slot(sessionId))
+            return null
+        }
+        return entry.ask
+    }
+
+    private fun rememberPending(sessionId: String?, ask: ChatCommands.MemoryAsk) {
+        waiting[slot(sessionId)] = Waiting(ask, System.currentTimeMillis())
+    }
+
+    private fun clearPending(sessionId: String?) {
+        waiting.remove(slot(sessionId))
+    }
+
+    private fun slot(sessionId: String?): String = sessionId ?: ""
+
+    private companion object {
+        /** One question at a time, and it goes stale rather than surprising him later. */
+        const val WAIT_MS = 10 * 60_000L
+        val waiting = ConcurrentHashMap<String, Waiting>()
     }
 
     // ------------------------------------------------------------ time in words

@@ -62,6 +62,28 @@ object ChatCommands {
         return arabicReminder(tokens.drop(triggerWords), now)
     }
 
+    private val yes = setOf(
+        "ايوه", "ايوه", "أيوه", "ايوة", "أيوة", "اه", "أه", "آه", "تمام", "ماشي", "احفظها", "احفظها", "احفظ",
+        "حفظها", "اكيد", "أكيد", "يلا", "طبعا", "طبعاً", "yes", "y", "yeah", "sure", "ok", "okay", "save it",
+        "keep it", "do it", "go ahead",
+    )
+
+    private val no = setOf(
+        "لا", "لأ", "لاء", "مش", "بلاش", "متحفظهاش", "متحفظهاش", "الغاء", "إلغاء", "خلاص", "no", "n", "nope",
+        "don't", "dont", "cancel", "forget it", "never mind", "nevermind",
+    )
+
+    /** True when the message is a yes, on its own or with a little padding. */
+    fun isAffirmation(input: String): Boolean = plain(input) in yes
+
+    /** True when the message is a no, on its own or with a little padding. */
+    fun isNegation(input: String): Boolean = plain(input) in no
+
+    private fun plain(input: String): String {
+        val cleaned = input.trim().lowercase().trimEnd('.', '!', '؟', '?', '،', ',', ' ')
+        return cleaned.split(Regex("\\s+")).joinToString(" ") { normalise(it) }
+    }
+
     /** A fact the person asked to keep, or null when the sentence is not one. */
     fun memory(input: String): MemoryAsk? {
         val raw = input.trim()
@@ -110,7 +132,7 @@ object ChatCommands {
         val day = dayOf(lower, now.toLocalDate())
         val time = clockOf(lower)
         val at = when {
-            time != null && day != null -> day.atTime(time).let { if (it.isAfter(now)) it else it.plusDays(if (lower.contains("every")) 7 else 7) }
+            time != null && day != null -> day.atTime(time).let { if (it.isAfter(now)) it else it.plusDays(7) }
             time != null -> nextTime(now, time)
             day != null -> day.atTime(9, 0)
             else -> null

@@ -48,7 +48,8 @@ object AppControlTools {
         override val name = "screen_read"
         override val description =
             "Read the screen in front of the user as a numbered list: index, role, label, what it accepts, and its box. " +
-                "Read before every tap or type, and use the index from this read only; a new read renumbers everything."
+                "Read before every tap or type, and use the index from this read only; a new read renumbers everything. " +
+                "Password fields come back masked, and banking, password-manager and authenticator apps are refused."
         override val parametersSchema = Schema.obj(
             mapOf(
                 "limit" to Schema.integer("Maximum rows to return. Default 200."),
@@ -63,6 +64,13 @@ object AppControlTools {
             if (s == null) return refused!!
             val limit = args["limit"]?.jsonPrimitive?.intOrNull ?: 200
             val rows = s.read(limit.coerceIn(20, 400))
+            s.blockedPackage?.let { blocked ->
+                return ToolResult(
+                    false,
+                    "Not reading $blocked: banking, password-manager and authenticator apps are on the " +
+                        "do-not-read list, because a screen read goes to the model. Nothing was read.",
+                )
+            }
             if (rows.isEmpty()) return ToolResult(false, "The screen is empty or the app does not expose its content.")
             val windows = s.windows()
             val body = buildString {

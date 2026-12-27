@@ -13,7 +13,6 @@ import android.os.Looper
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
-import android.widget.LinearLayout
 import android.widget.TextView
 import android.graphics.Rect
 import android.os.Bundle
@@ -77,23 +76,52 @@ class AppControlService : AccessibilityService() {
     /** The app in front, so a tool can say which screen it read. */
     fun foregroundPackage(): String = lastPackage
 
-    /** Reads the active window, keeping the rows for the next action. */
+    /** The app a read was refused for, or null when the last read was allowed. */
+    @Volatile
+    var blockedPackage: String? = null
+        private set
+
+    /**
+     * Reads the active window, keeping the rows for the next action.
+     *
+     * Two things are never read: password fields, which come back masked, and a banking or
+     * password-manager app, which comes back empty with [blockedPackage] naming it. The rows go to
+     * a model that may be a cloud one, so this is the line that keeps his secrets on the phone.
+     */
     fun read(limit: Int = 300): List<Row> {
         val root = rootInActiveWindow ?: return emptyList()
         lastPackage = root.packageName?.toString().orEmpty()
+        recycleLastRead()
+        if (SensitivePackages.blocks(lastPackage)) {
+            blockedPackage = lastPackage
+            lastRead = emptyList()
+            return emptyList()
+        }
+        blockedPackage = null
         val out = ArrayList<Row>(limit)
         walk(root, 0, out, limit)
         lastRead = out
         return out
     }
 
+    private fun recycleLastRead() {
+        val old = lastRead
+        lastRead = emptyList()
+        @Suppress("DEPRECATION")
+        old.forEach { row -> runCatching { row.info.recycle() } }
+    }
+
     private fun walk(node: AccessibilityNodeInfo?, depth: Int, out: MutableList<Row>, limit: Int) {
-        if (node == null || out.size >= limit) return
+        if (node == null || out.size >= limit) {
+            recycle(node)
+            return
+        }
         val rect = Rect()
         node.getBoundsInScreen(rect)
         val label = label(node)
         val visible = node.isVisibleToUser && rect.width() > 0 && rect.height() > 0
-        if (visible && (label.isNotEmpty() || node.isClickable || node.isEditable || node.isScrollable)) {
+        val kept = visible && (label.isNotEmpty() || node.isClickable || node.isEditable || node.isScrollable)
+        if (kept) {
             out.add(
                 Row(
                     index = out.size,
@@ -110,22 +138,25 @@ class AppControlService : AccessibilityService() {
             )
         }
         for (i in 0 until node.childCount) {
-            if (out.size >= limit) return
+            if (out.size >= limit) { if (!kept) recycle(node); return }
             walk(node.getChild(i), depth + 1, out, limit)
         }
+        // A node kept in a row is recycled when the next read replaces it; the rest go now.
+        if (!kept) recycle(node)
     }
 
-    private fun label(node: AccessibilityNodeInfo): String {
-        val text = node.text?.toString()?.trim().orEmpty()
-        val desc = node.contentDescription?.toString()?.trim().orEmpty()
-        val hint = if (android.os.Build.VERSION.SDK_INT >= 26) node.hintText?.toString()?.trim().orEmpty() else ""
-        return when {
-            text.isNotEmpty() -> text
-            desc.isNotEmpty() -> desc
-            hint.isNotEmpty() -> hint
-            else -> ""
-        }
+    @Suppress("DEPRECATION")
+    private fun recycle(node: AccessibilityNodeInfo?) {
+        if (node == null) return
+        runCatching { node.recycle() }
     }
+
+    private fun label(node: AccessibilityNodeInfo): String = ScreenText.labelFor(
+        text = node.text?.toString(),
+        description = node.contentDescription?.toString(),
+        hint = if (android.os.Build.VERSION.SDK_INT >= 26) node.hintText?.toString() else null,
+        isPassword = node.isPassword,
+    )
 
     private fun role(node: AccessibilityNodeInfo): String = when {
         node.isEditable -> "field"
@@ -148,8 +179,13 @@ class AppControlService : AccessibilityService() {
         var parent = node.parent
         var hops = 0
         while (parent != null && hops < 4) {
-            if (parent.isClickable && parent.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return null
-            parent = parent.parent
+            if (parent.isClickable && parent.performAction(AccessibilityNodeInfo.ACTION_CLICK)) {
+                recycle(parent)
+                return null
+            }
+            val next = parent.parent
+            recycle(parent)
+            parent = next
             hops++
         }
         return tapAt(row.bounds.exactCenterX(), row.bounds.exactCenterY())
@@ -207,38 +243,57 @@ class AppControlService : AccessibilityService() {
 
     /**
      * The stop square. It is on screen for as long as the hands are working, and one tap ends the
-     * whole thing: every later action refuses until he turns app control off and on again, or five
-     * minutes pass. A thing that taps his screen has to have something he can press.
+     * whole thing. It stays ended: every later action refuses until he lifts the stop himself, by
+     * tapping the square again while it shows the resume label, or by turning app control off and
+     * on. Nothing clears it on a timer.
      */
     @Volatile
     private var stoppedAt: Long = 0
 
-    @Volatile
-    private var stopShownAt: Long = 0
-
     private var stopView: View? = null
     private val handler = Handler(Looper.getMainLooper())
 
-    /** True while he has stopped app control; it clears by itself after five minutes. */
-    fun isStopped(): Boolean = stoppedAt > 0 && System.currentTimeMillis() - stoppedAt < STOP_HOLD_MS
+    /** True from the moment he presses stop until he lifts it. */
+    fun isStopped(): Boolean = stoppedAt > 0
+
+    /** He lifted the stop: the hands work again. */
+    fun resume() {
+        stoppedAt = 0
+        hideStop()
+        android.widget.Toast.makeText(this, getString(R.string.app_control_resumed), android.widget.Toast.LENGTH_SHORT).show()
+    }
 
     /** Called by every tool before it reads or acts, so the square is there while it works. */
     fun beginAction() {
-        if (isStopped()) return
-        stopShownAt = System.currentTimeMillis()
+        if (isStopped()) {
+            // Keep the way out in front of him while the tools are being refused.
+            if (stopView == null) showStop(resume = true)
+            return
+        }
         if (stopView != null) return
+        showStop(resume = false)
+    }
+
+    /** He pressed stop: nothing else happens, and he is told so in his own words. */
+    fun stop() {
+        stoppedAt = System.currentTimeMillis()
+        hideStop()
+        android.widget.Toast.makeText(this, getString(R.string.app_control_stopped), android.widget.Toast.LENGTH_SHORT).show()
+        // Leave a square he can press to lift the stop, instead of one that lifts itself.
+        showStop(resume = true)
+    }
+
+    /** Draws the square. [resume] makes it the way back rather than the way out. */
+    private fun showStop(resume: Boolean) {
+        hideStop()
         val manager = getSystemService(WindowManager::class.java) ?: return
         val label = TextView(this).apply {
-            text = getString(R.string.app_control_stop)
+            text = getString(if (resume) R.string.app_control_resume else R.string.app_control_stop)
             setTextColor(Color.WHITE)
             textSize = 15f
             setPadding(28, 18, 28, 18)
-            setBackgroundColor(Color.parseColor("#C62828"))
-            setOnClickListener { stop() }
-        }
-        val box = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            addView(label)
+            setBackgroundColor(Color.parseColor(if (resume) "#37474F" else "#C62828"))
+            setOnClickListener { if (resume) resume() else stop() }
         }
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT,
@@ -252,20 +307,14 @@ class AppControlService : AccessibilityService() {
             y = 160
         }
         try {
-            manager.addView(box, params)
-            stopView = box
+            manager.addView(label, params)
+            stopView = label
         } catch (_: Throwable) {
             stopView = null
         }
         handler.removeCallbacksAndMessages(null)
-        handler.postDelayed({ hideStop() }, STOP_VISIBLE_MS)
-    }
-
-    /** He pressed stop: nothing else happens, and he is told so in his own words. */
-    fun stop() {
-        stoppedAt = System.currentTimeMillis()
-        hideStop()
-        android.widget.Toast.makeText(this, getString(R.string.app_control_stopped), android.widget.Toast.LENGTH_SHORT).show()
+        // The way out of a stop stays until he takes it; the working square fades after a while.
+        if (!resume) handler.postDelayed({ hideStop() }, STOP_VISIBLE_MS)
     }
 
     private fun hideStop() {
@@ -275,11 +324,12 @@ class AppControlService : AccessibilityService() {
     }
 
     /** The sentence a tool answers with after a stop. */
-    fun stoppedMessage(): String = "The user pressed stop. Nothing else was done. Ask before acting again."
+    fun stoppedMessage(): String =
+        "The user pressed stop and has not lifted it. Nothing else was done. Ask him to lift the stop " +
+            "square before acting again."
 
     companion object {
         private const val STOP_VISIBLE_MS = 90_000L
-        private const val STOP_HOLD_MS = 5 * 60_000L
 
         @Volatile
         var instance: AppControlService? = null

@@ -119,6 +119,19 @@ class ChatCommandsTest {
     }
 
     @Test
+    fun yesAndNoAreReadPlainly() {
+        assertTrue(ChatCommands.isAffirmation("أيوه"))
+        assertTrue(ChatCommands.isAffirmation("تمام"))
+        assertTrue(ChatCommands.isAffirmation("yes"))
+        assertTrue(ChatCommands.isAffirmation(" احفظها "))
+        assertFalse(ChatCommands.isAffirmation("أيوه بس مش دلوقتي خالص"))
+        assertTrue(ChatCommands.isNegation("لأ"))
+        assertTrue(ChatCommands.isNegation("بلاش"))
+        assertTrue(ChatCommands.isNegation("no"))
+        assertFalse(ChatCommands.isNegation("تمام"))
+    }
+
+    @Test
     fun aQuestionIsNotAFact() {
         assertNull(ChatCommands.memory("ايه الأخبار"))
         assertNull(ChatCommands.memory("فكرني بعد ساعة"))
